@@ -2,6 +2,7 @@ from http import HTTPStatus
 
 import pytest
 from django.conf import settings
+from django.contrib.auth.models import User
 from django.test import Client
 from django.urls import reverse
 from pytest_django.asserts import assertRedirects, assertTemplateUsed
@@ -42,6 +43,50 @@ class TestLoginView:
         assert resposta.context["form"].errors
 
 
+class TestCadastroView:
+    @pytest.fixture(autouse=True)
+    def preparar(self):
+        self.url = reverse("cadastro")
+        self.dados = {
+            "username": "usuario",
+            "email": "usuario@teste.com",
+            "password1": "$3nh@123",
+            "password2": "$3nh@123",
+        }
+
+    def test_get_mostra_template(self, client: Client):
+        resposta = client.get(self.url)
+
+        assert resposta.status_code == HTTPStatus.OK
+        assertTemplateUsed(resposta, "core/cadastro.html")
+        assert "form" in resposta.context
+
+    def test_post_cadastra_usuario(self, db, client: Client):
+        resposta = client.post(self.url, self.dados)
+
+        assert resposta.status_code == HTTPStatus.FOUND, resposta.context["form"].errors
+        assertRedirects(
+            resposta,
+            reverse(settings.LOGIN_REDIRECT_URL),
+            fetch_redirect_response=False,
+        )
+        assert resposta.wsgi_request.user.is_authenticated
+
+        usuario = User.objects.filter(email=self.dados["email"]).first()
+        assert usuario is not None
+
+    def test_get_autenticado_redireciona_para_home(self, usuario, client: Client):
+        client.force_login(usuario)
+
+        resposta = client.get(self.url)
+
+        assertRedirects(
+            resposta,
+            reverse(settings.LOGIN_REDIRECT_URL),
+            fetch_redirect_response=False,
+        )
+
+
 class TestPerfilView:
     @pytest.fixture(autouse=True)
     def preparar(self, usuario):
@@ -50,6 +95,7 @@ class TestPerfilView:
 
     def test_get_mostra_perfil(self, usuario, client: Client):
         client.force_login(usuario)
+
         resposta = client.get(self.url)
 
         assert resposta.status_code == HTTPStatus.OK
