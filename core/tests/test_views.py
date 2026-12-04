@@ -9,13 +9,46 @@ from pytest_django.asserts import assertRedirects, assertTemplateUsed
 from core.tests.factories import PerfilUsuarioFactory
 
 
+class TestLoginView:
+    @pytest.fixture(autouse=True)
+    def preparar(self):
+        self.url = reverse("login")
+
+    def test_get_mostra_template(self, client: Client):
+        resposta = client.get(self.url)
+        assertTemplateUsed(resposta, "registration/login.html")
+
+    def test_post_autentica_usuario(self, usuario, client: Client):
+        resposta = client.post(
+            self.url,
+            {"username": usuario.username, "password": "senha123"},
+        )
+
+        assertRedirects(
+            resposta,
+            reverse(settings.LOGIN_REDIRECT_URL),
+            fetch_redirect_response=False,
+        )
+        assert resposta.wsgi_request.user.is_authenticated
+
+    def test_post_invalido_reexibe_com_erro(self, usuario, client: Client):
+        resposta = client.post(
+            self.url,
+            {"username": usuario.username, "password": "senha_errada"},
+        )
+
+        assert resposta.status_code == HTTPStatus.OK
+        assertTemplateUsed(resposta, "registration/login.html")
+        assert resposta.context["form"].errors
+
+
 class TestPerfilView:
     @pytest.fixture(autouse=True)
     def preparar(self, usuario):
         self.url = reverse("perfil")
         self.perfil = PerfilUsuarioFactory(usuario=usuario)
 
-    def test_perfil_get(self, usuario, client: Client):
+    def test_get_mostra_perfil(self, usuario, client: Client):
         client.force_login(usuario)
         resposta = client.get(self.url)
 
@@ -24,11 +57,11 @@ class TestPerfilView:
         assert "perfil" in resposta.context
         assert resposta.context["perfil"] == self.perfil
 
-    def test_perfil_get_nao_autenticado(self, client: Client):
+    def test_get_nao_autenticado_redireciona(self, client: Client):
         resposta = client.get(self.url)
 
         assertRedirects(
             resposta,
-            f"{settings.LOGIN_URL}?next={self.url}",
+            f"/contas/{settings.LOGIN_URL}/?next={self.url}",
             fetch_redirect_response=False,  # não precisa seguir até a página de login
         )
