@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
@@ -11,14 +12,33 @@ from core.models import PerfilUsuario
 def home(request):
     return render(request, "core/home.html")
 
+=======
+from django.shortcuts import render
+from .models import Lancamento
+
+
+def home(request):
+    lancamentos = (
+        Lancamento.objects
+        .select_related("obra")
+        .prefetch_related("obra__artistas")
+        .order_by("-criado_em")[:12]
+    )
+    return render(request, "core/home.html", {"lancamentos": lancamentos})
+>>>>>>> Stashed changes
 
 def cadastro_lancamento(request):
     return render(request, "core/cadastro_lancamento.html")
 
 
+<<<<<<< Updated upstream
 def detalhe_lancamento(request):
     return render(request, "core/detalhe_lancamento.html")
 
+=======
+def detalhe_lancamento(request, pk):
+    return render(request, 'core/detalhe_lancamento.html')
+>>>>>>> Stashed changes
 
 def detalhe_artista(request):
     return render(request, "core/detalhe_artista.html")

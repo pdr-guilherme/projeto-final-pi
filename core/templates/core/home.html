@@ -32,22 +32,22 @@
         </div>
     </details>
 
-    <!-- Grid de Discos (Ocupando a largura total) -->
     <div class="album-grid">
-        <a href="{% url 'detalhe_lancamento' %}" style="text-decoration: none; color: inherit;">
+        {% for lancamento in lancamentos %}
+        <a href="{% url 'detalhe_lancamento' lancamento.pk %}" style="text-decoration: none; color: inherit;">
             <div class="album-card">
-                <div class="album-cover"></div>
-                <h2 class="album-title">Falso Brilhante</h2>
-                <p class="album-artist">Elis Regina</p>
+                <div class="album-cover">
+                    {% if lancamento.capa %}
+                        <img src="{{ lancamento.capa.url }}" alt="Capa de {{ lancamento.obra.titulo }}">
+                    {% elif lancamento.obra.capa %}
+                        <img src="{{ lancamento.obra.capa.url }}" alt="Capa de {{ lancamento.obra.titulo }}">
+                    {% endif %}
+                </div>
+                <h2 class="album-title">{{ lancamento.obra.titulo }}</h2>
+                <p class="album-artist">{{ lancamento.obra.artistas.all|join:", " }}</p>
             </div>
         </a>
-
-        <a href="{% url 'detalhe_lancamento' %}" style="text-decoration: none; color: inherit;">
-            <div class="album-card">
-                <div class="album-cover"></div>
-                <h2 class="album-title">Amor a la Mexicana</h2>
-                <p class="album-artist">Thalía</p>
-            </div>
-        </a>
-    </div>
-{% endblock %}
+        {% empty %}
+        <p>Nenhum lançamento cadastrado ainda.</p>
+        {% endfor %}
+    </div>{% endblock %}
