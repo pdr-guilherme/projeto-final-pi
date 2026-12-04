@@ -28,7 +28,3 @@ def perfil(request):
 
 def cadastro_auxiliar(request):
     return render(request, "core/cadastro_auxiliar.html")
-
-
-def login_view(request):
-    return render(request, "core/login.html")
