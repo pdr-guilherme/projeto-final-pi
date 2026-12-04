@@ -13,5 +13,6 @@ urlpatterns = [
     path("artista/detalhes/", views.detalhe_artista, name="detalhe_artista"),
     # Rotas de usuário
     path("contas/", include("django.contrib.auth.urls")),
+    path("cadastro/", views.cadastro_view, name="cadastro"),
     path("perfil/", views.perfil, name="perfil"),
 ]
