@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
@@ -6,39 +5,45 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
 from core.forms import CadastroForm
-from core.models import PerfilUsuario
+from core.models import Lancamento, PerfilUsuario, Genero
 
 
 def home(request):
-    return render(request, "core/home.html")
+    generos_sel = [g for g in request.GET.getlist("genero") if g.isdigit()]
+    formatos_sel = request.GET.getlist("formato")
 
-=======
-from django.shortcuts import render
-from .models import Lancamento
-
-
-def home(request):
     lancamentos = (
-        Lancamento.objects
-        .select_related("obra")
+        Lancamento.objects.select_related("obra")
         .prefetch_related("obra__artistas")
-        .order_by("-criado_em")[:12]
+        .order_by("-criado_em")
     )
-    return render(request, "core/home.html", {"lancamentos": lancamentos})
->>>>>>> Stashed changes
+
+    if generos_sel:
+        lancamentos = lancamentos.filter(obra__generos__in=generos_sel).distinct()
+    if formatos_sel:
+        lancamentos = lancamentos.filter(formato__in=formatos_sel)
+
+    contexto = {
+        "lancamentos": lancamentos[:12],
+        # opções do filtro, vindas do banco / do model
+        "generos": Genero.objects.all(),
+        "formatos": Lancamento.Formato.choices,
+        # para manter os checkboxes marcados depois de filtrar
+        "generos_sel": generos_sel,
+        "formatos_sel": formatos_sel,
+        "filtrando": bool(generos_sel or formatos_sel),
+    }
+
+    return render(request, "core/home.html", contexto)
+
 
 def cadastro_lancamento(request):
     return render(request, "core/cadastro_lancamento.html")
 
 
-<<<<<<< Updated upstream
-def detalhe_lancamento(request):
+def detalhe_lancamento(request, pk):
     return render(request, "core/detalhe_lancamento.html")
 
-=======
-def detalhe_lancamento(request, pk):
-    return render(request, 'core/detalhe_lancamento.html')
->>>>>>> Stashed changes
 
 def detalhe_artista(request):
     return render(request, "core/detalhe_artista.html")
