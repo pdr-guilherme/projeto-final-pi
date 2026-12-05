@@ -1,5 +1,5 @@
 import pytest
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Group, User
 
 from core.tests.factories import UsuarioFactory
 
@@ -12,3 +12,11 @@ def senha_rapida(settings):
 @pytest.fixture
 def usuario(db) -> User:
     return UsuarioFactory()
+
+
+@pytest.fixture
+def moderador(db) -> User:
+    usuario = UsuarioFactory()
+    grupo = Group.objects.get(name="Moderadores")
+    usuario.groups.add(grupo)
+    return usuario
