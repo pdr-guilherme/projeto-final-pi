@@ -15,4 +15,5 @@ urlpatterns = [
     path("contas/", include("django.contrib.auth.urls")),
     path("cadastro/", views.cadastro_view, name="cadastro"),
     path("perfil/", views.perfil, name="perfil"),
+    path("moderacao", views.painel_moderacao, name="moderacao"),
 ]

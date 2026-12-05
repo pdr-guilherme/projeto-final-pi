@@ -1,11 +1,12 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import redirect, render
 
 from core.forms import CadastroForm
 from core.models import PerfilUsuario
+from core.permissions import is_moderador_ou_403
 
 
 def home(request):
@@ -49,3 +50,9 @@ def cadastro_view(request):
 
 def cadastro_auxiliar(request):
     return render(request, "core/cadastro_auxiliar.html")
+
+
+@login_required()
+@user_passes_test(is_moderador_ou_403)
+def painel_moderacao(request):
+    return render(request, "core/moderacao.html")
