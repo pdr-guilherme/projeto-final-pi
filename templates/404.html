@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Página não encontrada | Wax&Tracks{% endblock %}
+
+{% block content %}
+    <div style="text-align: center; padding: 4rem 1rem;">
+        <h1 class="page-title">404</h1>
+        <h2>Página não encontrada</h2>
+        <p style="margin: 1rem 0 2rem;">
+            O endereço que você tentou acessar não existe ou foi removido.
+        </p>
+        <a href="{% url 'home' %}">← Voltar para a página inicial</a>
+    </div>
+{% endblock %}
