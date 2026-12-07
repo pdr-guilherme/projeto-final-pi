@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Entrar | Wax&Tracks{% endblock %}
+{% block content %}
+  <div style="display: flex;
+              justify-content: center;
+              align-items: center;
+              min-height: 60vh">
+    <div class="form-container" style="width: 100%; max-width: 400px;">
+      <h1 class="page-title" style="text-align: center; margin-bottom: 2rem;">Acesse sua Coleção</h1>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="id_username">Usuário</label>
+          <input type="text"
+                 id="id_username"
+                 name="username"
+                 value="{{ form.username.value|default_if_none:'' }}"
+                 autocomplete="username"
+                 required>
+          {{ form.username.errors }}
+        </div>
+        <div class="form-group">
+          <label for="id_password">Senha</label>
+          <input type="password"
+                 id="id_password"
+                 name="password"
+                 autocomplete="current-password"
+                 required>
+          {{ form.password.errors }}
+        </div>
+        <button type="submit" class="btn-primary">Entrar</button>
+        <p style="text-align: center; margin-top: 1rem; font-size: 0.9rem;">
+          Ainda não tem conta? <a href="{% url 'cadastro' %}" style="color: var(--accent-color);">Cadastre-se</a>
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -5,6 +5,8 @@ coverage==7.16.0
 distlib==0.4.3
 Django==6.1
 django-countries==9.1.0
+factory_boy==3.3.3
+Faker==40.69.0
 filelock==3.32.5
 identify==2.6.19
 iniconfig==2.3.0
