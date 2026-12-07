@@ -347,3 +347,40 @@ footer {
     height: 100%;
     object-fit: cover;
 }
+
+/* --- Mensagens do sistema --- */
+.messages {
+    margin-bottom: 1.5rem;
+}
+
+.message {
+    --msg-color: var(--accent-color);
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-left: 5px solid var(--msg-color);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.8rem;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.message-success {
+    --msg-color: #5B8A4A;
+}
+
+.message-info {
+    --msg-color: #4F7C8A;
+}
+
+.message-warning {
+    --msg-color: #D19A2B;
+}
+
+.message-error {
+    --msg-color: #A63A3A;
+}
+
+.message-debug {
+    --msg-color: #999999;
+}

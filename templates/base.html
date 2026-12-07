@@ -15,8 +15,11 @@
 
     <!-- Onde o conteúdo de cada página vai aparecer -->
     <main>
+        {% include 'fragments/messages.html' %}
+
         {% block content %}
         {% endblock content %}
+
     </main>
 
     <!-- Incluindo o Rodapé -->
