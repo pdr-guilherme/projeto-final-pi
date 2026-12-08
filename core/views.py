@@ -4,11 +4,20 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.db.models import Avg, Count, ProtectedError
+from django.core.paginator import Paginator
+from django.db.models import Avg, Count, ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
-from core.forms import CadastroForm, LancamentoForm
-from core.models import Avaliacao, Genero, ItemAcervo, Lancamento, Obra, PerfilUsuario
+from core.forms import CadastroForm, LancamentoForm, ObraForm
+from core.models import (
+    Artista,
+    Avaliacao,
+    Genero,
+    ItemAcervo,
+    Lancamento,
+    Obra,
+    PerfilUsuario,
+)
 from core.permissions import is_moderador_ou_403
 from core.utils import formatar_duracao
 
@@ -52,7 +61,10 @@ def cadastro_lancamento(request):
             lancamento.criado_por = request.user
             lancamento.save()
             messages.success(request, "Lançamento cadastrado com sucesso.")
-            return redirect("home")
+            return redirect("detalhe_obra", pk=lancamento.obra_id)
+        else:
+            for erro in form.non_field_errors():
+                messages.error(request, erro)
     else:
         form = LancamentoForm()
 
@@ -125,6 +137,110 @@ def exclusao_lancamento(request, pk):
     return render(request, "core/exclusao_lancamento.html", {"lancamento": lancamento})
 
 
+def detalhe_artista(request):
+    return render(request, "core/detalhe_artista.html")
+
+
+@login_required()
+def perfil(request):
+    perfil = PerfilUsuario.objects.get(usuario=request.user)
+    return render(request, "core/perfil.html", {"perfil": perfil})
+
+
+def cadastro_view(request):
+    if request.user.is_authenticated:
+        return redirect(settings.LOGIN_REDIRECT_URL)
+
+    if request.method == "POST":
+        form = CadastroForm(request.POST)
+        if form.is_valid():
+            usuario = form.save()
+            login(request, usuario)
+            messages.success(request, "Conta criada com sucesso. Bem-vindo!")
+            return redirect(settings.LOGIN_REDIRECT_URL)
+    else:
+        form = CadastroForm()
+
+    return render(request, "core/cadastro.html", {"form": form})
+
+
+def cadastro_auxiliar(request):
+    return render(request, "core/cadastro_auxiliar.html")
+
+
+@login_required()
+@user_passes_test(is_moderador_ou_403)
+def painel_moderacao(request):
+    return render(request, "core/moderacao.html")
+
+
+@login_required()
+@user_passes_test(is_moderador_ou_403)
+def cadastro_obra(request):
+    if request.method == "POST":
+        form = ObraForm(request.POST, request.FILES)  # FILES: por causa da capa
+        if form.is_valid():
+            obra = form.save()
+            messages.success(request, "Obra cadastrada com sucesso.")
+            return redirect("detalhe_obra", pk=obra.pk)
+    else:
+        form = ObraForm()
+
+    return render(request, "core/cadastro_obra.html", {"form": form})
+
+
+@login_required
+def lista_obras(request):
+    q = request.GET.get("q", "").strip()
+    genero = request.GET.get("genero", "")
+    categoria = request.GET.get("categoria", "")
+    artista = request.GET.get("artista", "")
+
+    filtradas = Obra.objects.all()
+    if q:
+        filtradas = filtradas.filter(
+            Q(titulo__icontains=q) | Q(artistas__nome__icontains=q)
+        )
+    if genero.isdigit():
+        filtradas = filtradas.filter(generos=genero)
+    if artista.isdigit():
+        filtradas = filtradas.filter(artistas=artista)
+    if categoria in Obra.Categoria.values:
+        filtradas = filtradas.filter(categoria=categoria)
+
+    publicadas = Q(avaliacoes__status=Avaliacao.Status.PUBLICADA)
+    obras = (
+        Obra.objects.filter(pk__in=filtradas.values("pk"))
+        .prefetch_related("artistas")  # artistas de todas as obras numa query só
+        .annotate(
+            media=Avg("avaliacoes__nota", filter=publicadas),
+            total_avaliacoes=Count("avaliacoes", filter=publicadas),
+        )
+    )
+
+    pagina = Paginator(obras, 12).get_page(request.GET.get("page"))
+    for obra in pagina:  # a nota vai de 1 a 10, mostramos de 0,5 a 5 estrelas
+        obra.media_estrelas = obra.media / 2 if obra.media is not None else None
+
+    # querystring sem "page": mantém os filtros ao trocar de página
+    params = request.GET.copy()
+    params.pop("page", None)
+
+    contexto = {
+        "pagina": pagina,
+        "q": q,
+        "genero_sel": genero,
+        "categoria_sel": categoria,
+        "artista_sel": artista,
+        "generos": Genero.objects.all(),
+        "artistas": Artista.objects.filter(obras__isnull=False).distinct(),
+        "categorias": Obra.Categoria.choices,
+        "querystring": params.urlencode(),
+        "filtrando": bool(q or genero or categoria or artista),
+    }
+    return render(request, "core/lista_obras.html", contexto)
+
+
 @login_required
 def detalhe_obra(request, pk):
     obra = get_object_or_404(
@@ -167,38 +283,41 @@ def detalhe_obra(request, pk):
     return render(request, "core/detalhe_obra.html", contexto)
 
 
-def detalhe_artista(request):
-    return render(request, "core/detalhe_artista.html")
-
-
 @login_required()
-def perfil(request):
-    perfil = PerfilUsuario.objects.get(usuario=request.user)
-    return render(request, "core/perfil.html", {"perfil": perfil})
-
-
-def cadastro_view(request):
-    if request.user.is_authenticated:
-        return redirect(settings.LOGIN_REDIRECT_URL)
+@user_passes_test(is_moderador_ou_403)
+def edicao_obra(request, pk):
+    obra = get_object_or_404(Obra, pk=pk)
 
     if request.method == "POST":
-        form = CadastroForm(request.POST)
+        form = ObraForm(request.POST, request.FILES, instance=obra)
         if form.is_valid():
-            usuario = form.save()
-            login(request, usuario)
-            messages.success(request, "Conta criada com sucesso. Bem-vindo!")
-            return redirect(settings.LOGIN_REDIRECT_URL)
+            form.save()
+            messages.success(request, "Obra atualizada com sucesso.")
+            return redirect("detalhe_obra", pk=obra.pk)
     else:
-        form = CadastroForm()
+        form = ObraForm(instance=obra)
 
-    return render(request, "core/cadastro.html", {"form": form})
-
-
-def cadastro_auxiliar(request):
-    return render(request, "core/cadastro_auxiliar.html")
+    return render(request, "core/cadastro_obra.html", {"form": form, "obra": obra})
 
 
 @login_required()
 @user_passes_test(is_moderador_ou_403)
-def painel_moderacao(request):
-    return render(request, "core/moderacao.html")
+def exclusao_obra(request, pk):
+    obra = get_object_or_404(Obra, pk=pk)
+
+    if request.method == "POST":
+        try:
+            obra.delete()
+        except ProtectedError as erro:
+            # PROTECT em Lancamento.obra: o Django barra antes de apagar qualquer coisa
+            total = len(erro.protected_objects)
+            messages.error(
+                request,
+                f"Não é possível excluir: esta obra tem {total} lançamento(s) "
+                "cadastrado(s). Exclua os lançamentos primeiro.",
+            )
+            return redirect("detalhe_obra", pk=obra.pk)
+        messages.success(request, "Obra excluída.")
+        return redirect("lista_obras")
+
+    return render(request, "core/exclusao_obra.html", {"obra": obra})

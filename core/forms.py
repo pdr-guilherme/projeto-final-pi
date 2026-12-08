@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
-from core.models import Lancamento
+from core.models import Lancamento, Obra
 
 
 class CadastroForm(UserCreationForm):
@@ -22,3 +22,9 @@ class LancamentoForm(forms.ModelForm):
                 attrs={"type": "date"}, format="%Y-%m-%d"
             ),
         }
+
+
+class ObraForm(forms.ModelForm):
+    class Meta:
+        model = Obra
+        fields = ("titulo", "categoria", "ano_original", "capa", "artistas", "generos")

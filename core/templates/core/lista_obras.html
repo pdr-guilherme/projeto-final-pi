@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Obras | Wax&Tracks{% endblock %}
+{% block content %}
+  <h1 class="page-title" style="margin-bottom: 1.5rem;">Obras</h1>
+  {% if perms.core.moderar_avaliacao %}
+    <p style="margin-bottom: 1.5rem;">
+      <a href="{% url 'cadastro_obra' %}"
+         class="btn-primary"
+         style="width: auto">+ Nova obra</a>
+    </p>
+  {% endif %}
+  <form method="get"
+        style="display: flex;
+               flex-wrap: wrap;
+               gap: 0.75rem;
+               margin-bottom: 1.5rem">
+    <input type="text"
+           name="q"
+           value="{{ q }}"
+           placeholder="Buscar por título ou artista">
+    <select name="genero">
+      <option value="">Todos os gêneros</option>
+      {% for g in generos %}
+        <option value="{{ g.pk }}"
+                {% if genero_sel == g.pk|stringformat:"d" %}selected{% endif %}>{{ g.nome }}</option>
+      {% endfor %}
+    </select>
+    <select name="categoria">
+      <option value="">Todas as categorias</option>
+      {% for valor, rotulo in categorias %}
+        <option value="{{ valor }}"
+                {% if categoria_sel == valor %}selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+    <select name="artista">
+      <option value="">Todos os artistas</option>
+      {% for a in artistas %}
+        <option value="{{ a.pk }}"
+                {% if artista_sel == a.pk|stringformat:"d" %}selected{% endif %}>{{ a.nome }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-primary" style="width: auto;">Filtrar</button>
+    {% if filtrando %}
+      <a href="{% url 'lista_obras' %}" style="align-self: center;">Limpar filtros</a>
+    {% endif %}
+  </form>
+  <table class="table-list">
+    <tr>
+      <th style="width: 60px;"></th>
+      <th>Título</th>
+      <th>Artistas</th>
+      <th>Ano</th>
+      <th>Categoria</th>
+      <th style="text-align: right;">Nota</th>
+    </tr>
+    {% for obra in pagina %}
+      <tr>
+        <td>
+          {% if obra.capa %}
+            <img src="{{ obra.capa.url }}"
+                 alt=""
+                 style="width: 48px;
+                        height: 48px;
+                        object-fit: cover">
+          {% endif %}
+        </td>
+        <td><a href="{% url 'detalhe_obra' obra.pk %}">{{ obra.titulo }}</a></td>
+        <td>{% for a in obra.artistas.all %}{{ a.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        <td>{{ obra.ano_original }}</td>
+        <td>{{ obra.get_categoria_display }}</td>
+        <td style="text-align: right;">
+          {% if obra.total_avaliacoes %}
+            {{ obra.media_estrelas|floatformat:1 }}/5 ({{ obra.total_avaliacoes }})
+          {% else %}
+            -
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="6">Nenhuma obra encontrada.</td>
+      </tr>
+    {% endfor %}
+  </table>
+  {% if pagina.paginator.num_pages > 1 %}
+    <p style="text-align: center; margin-top: 1.5rem;">
+      {% if pagina.has_previous %}
+        <a href="?{{ querystring }}&page={{ pagina.previous_page_number }}">&larr; Anterior</a>
+      {% endif %}
+      Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+      {% if pagina.has_next %}
+        <a href="?{{ querystring }}&page={{ pagina.next_page_number }}">Próxima &rarr;</a>
+      {% endif %}
+    </p>
+  {% endif %}
+{% endblock %}

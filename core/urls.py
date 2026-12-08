@@ -5,7 +5,7 @@ from core import views
 urlpatterns = [
     # Rota principal (Home)
     path("", views.home, name="home"),
-    # Rotas de cadastro
+    # Lançamentos
     path("lancamentos/criar/", views.cadastro_lancamento, name="cadastro_lancamento"),
     path("disco/<int:pk>/", views.detalhe_lancamento, name="detalhe_lancamento"),
     path(
@@ -18,7 +18,12 @@ urlpatterns = [
         views.exclusao_lancamento,
         name="exclusao_lancamento",
     ),
+    # Obras
     path("obras/<int:pk>/", views.detalhe_obra, name="detalhe_obra"),
+    path("obras/", views.lista_obras, name="lista_obras"),
+    path("obras/nova/", views.cadastro_obra, name="cadastro_obra"),
+    path("obras/<int:pk>/editar/", views.edicao_obra, name="edicao_obra"),
+    path("obras/<int:pk>/apagar/", views.exclusao_obra, name="exclusao_obra"),
     path("cadastro/auxiliar/", views.cadastro_auxiliar, name="cadastro_auxiliar"),
     # Rotas de detalhes
     path("artista/detalhes/", views.detalhe_artista, name="detalhe_artista"),

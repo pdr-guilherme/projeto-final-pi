@@ -26,8 +26,9 @@
       {% endif %}
       {% if perms.core.moderar_avaliacao %}
         <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
-          {% comment %} <a href="{% url 'edicao_obra' obra.pk %}" class="btn-primary">Editar obra</a> {% endcomment %}
-          {% comment %} <a href="{% url 'exclusao_obra' obra.pk %}" class="btn-primary btn-danger">Excluir obra</a> {% endcomment %}
+          <a href="{% url 'edicao_obra' obra.pk %}" class="btn-primary">Editar obra</a>
+          <a href="{% url 'exclusao_obra' obra.pk %}"
+             class="btn-primary btn-danger">Excluir obra</a>
         </div>
       {% endif %}
     </div>
