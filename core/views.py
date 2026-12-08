@@ -1,12 +1,16 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.db.models import Avg, Count, ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 
 from core.forms import CadastroForm, LancamentoForm
-from core.models import Avaliacao, Genero, Lancamento, PerfilUsuario
+from core.models import Avaliacao, Genero, ItemAcervo, Lancamento, Obra, PerfilUsuario
 from core.permissions import is_moderador_ou_403
+from core.utils import formatar_duracao
 
 
 def home(request):
@@ -73,6 +77,94 @@ def detalhe_lancamento(request, pk):
         ).select_related("usuario"),
     }
     return render(request, "core/detalhe_lancamento.html", contexto)
+
+
+@login_required()
+@user_passes_test(is_moderador_ou_403)
+def edicao_lancamento(request, pk):
+    lancamento = get_object_or_404(Lancamento.objects.select_related("obra"), pk=pk)
+
+    if request.method == "POST":
+        form = LancamentoForm(request.POST, request.FILES, instance=lancamento)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Lançamento atualizado com sucesso.")
+            return redirect("detalhe_lancamento", pk=lancamento.pk)
+        else:
+            for erro in form.non_field_errors():
+                messages.error(request, erro)
+    else:
+        form = LancamentoForm(instance=lancamento)
+
+    return render(
+        request,
+        "core/cadastro_lancamento.html",
+        {"form": form, "lancamento": lancamento},
+    )
+
+
+@login_required()
+@user_passes_test(is_moderador_ou_403)
+def exclusao_lancamento(request, pk):
+    lancamento = get_object_or_404(Lancamento.objects.select_related("obra"), pk=pk)
+
+    if request.method == "POST":
+        try:
+            lancamento.delete()
+        except ProtectedError as erro:
+            total = len(erro.protected_objects)
+            messages.error(
+                request,
+                f"Não é possível excluir: este lançamento está no acervo de "
+                f"{total} usuário(s).",
+            )
+        else:
+            messages.success(request, "Lançamento excluído.")
+        return redirect("detalhe_obra", pk=lancamento.obra_id)
+
+    return render(request, "core/exclusao_lancamento.html", {"lancamento": lancamento})
+
+
+@login_required
+def detalhe_obra(request, pk):
+    obra = get_object_or_404(
+        Obra.objects.prefetch_related("artistas", "generos"), pk=pk
+    )
+
+    faixas = list(obra.faixas.all())
+    duracao_total = sum((f.duracao for f in faixas if f.duracao), timedelta())
+
+    lancamentos = obra.lancamentos.select_related("gravadora").order_by(
+        "data_lancamento"
+    )
+    ids_acervo = set(
+        ItemAcervo.objects.filter(
+            usuario=request.user, lancamento__obra=obra
+        ).values_list("lancamento_id", flat=True)
+    )
+
+    publicadas = obra.avaliacoes.filter(status=Avaliacao.Status.PUBLICADA)
+    resumo = publicadas.aggregate(media=Avg("nota"), total=Count("id"))
+    media_estrelas = resumo["media"] / 2 if resumo["media"] is not None else None
+
+    minha_avaliacao = Avaliacao.objects.filter(usuario=request.user, obra=obra).first()
+    minha_oculta = bool(
+        minha_avaliacao and minha_avaliacao.status == Avaliacao.Status.OCULTA
+    )
+    contexto = {
+        "obra": obra,
+        "faixas": faixas,
+        "duracao_total": formatar_duracao(duracao_total) if duracao_total else "",
+        "lancamentos": lancamentos,
+        "ids_acervo": ids_acervo,
+        "avaliacoes": publicadas.select_related("usuario"),
+        "resumo": resumo,
+        "media_estrelas": media_estrelas,
+        "minha_avaliacao": minha_avaliacao,
+        "minha_oculta": minha_oculta,
+    }
+
+    return render(request, "core/detalhe_obra.html", contexto)
 
 
 def detalhe_artista(request):

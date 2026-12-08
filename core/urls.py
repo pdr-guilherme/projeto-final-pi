@@ -7,9 +7,20 @@ urlpatterns = [
     path("", views.home, name="home"),
     # Rotas de cadastro
     path("lancamentos/criar/", views.cadastro_lancamento, name="cadastro_lancamento"),
+    path("disco/<int:pk>/", views.detalhe_lancamento, name="detalhe_lancamento"),
+    path(
+        "lancamento/<int:pk>/editar/",
+        views.edicao_lancamento,
+        name="edicao_lancamento",
+    ),
+    path(
+        "lancamentos/<int:pk>/apagar/",
+        views.exclusao_lancamento,
+        name="exclusao_lancamento",
+    ),
+    path("obras/<int:pk>/", views.detalhe_obra, name="detalhe_obra"),
     path("cadastro/auxiliar/", views.cadastro_auxiliar, name="cadastro_auxiliar"),
     # Rotas de detalhes
-    path("disco/<int:pk>/", views.detalhe_lancamento, name="detalhe_lancamento"),
     path("artista/detalhes/", views.detalhe_artista, name="detalhe_artista"),
     # Rotas de usuário
     path("contas/", include("django.contrib.auth.urls")),

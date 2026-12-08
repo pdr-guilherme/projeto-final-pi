@@ -1,18 +1,23 @@
 {% extends 'base.html' %}
-{% block title %}Novo Lançamento | Wax&Tracks{% endblock %}
+{% block title %}{% if lancamento %}Editar{% else %}Novo{% endif %} Lançamento | Wax&Tracks{% endblock %}
 {% block content %}
   <div style="display: flex;
               justify-content: center;
               align-items: center;
               min-height: 60vh">
     <div class="form-container" style="width: 100%; max-width: 500px;">
-      <h1 class="page-title" style="text-align: center; margin-bottom: 1rem;">Novo Lançamento</h1>
+      <h1 class="page-title" style="text-align: center; margin-bottom: 1rem;">
+        {% if lancamento %}Editar Lançamento{% else %}Novo Lançamento{% endif %}
+      </h1>
       <p style="text-align: center; margin-bottom: 2rem; font-size: 0.9rem;">
-        Escolha a obra e informe os dados desta edição.
+        {% if lancamento %}
+          Altere os dados desta edição de {{ lancamento.obra.titulo }}.
+        {% else %}
+          Escolha a obra e informe os dados desta edição.
+        {% endif %}
       </p>
       <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
-        {{ form.non_field_errors }}
         {% for field in form %}
           <div class="form-group">
             {{ field.label_tag }}
@@ -20,9 +25,12 @@
             {{ field.errors }}
           </div>
         {% endfor %}
-        <button type="submit" class="btn-primary">Salvar Lançamento</button>
+        <button type="submit" class="btn-primary">
+          {% if lancamento %}Salvar alterações{% else %}Salvar Lançamento{% endif %}
+        </button>
         <p style="text-align: center; margin-top: 1rem; font-size: 0.9rem;">
-          <a href="{% url 'home' %}" style="color: var(--accent-color);">Cancelar</a>
+          <a href="{% if lancamento %}{% url 'detalhe_lancamento' lancamento.pk %}{% else %}{% url 'home' %}{% endif %}"
+             style="color: var(--accent-color)">Cancelar</a>
         </p>
       </form>
     </div>

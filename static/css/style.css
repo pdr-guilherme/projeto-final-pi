@@ -172,6 +172,11 @@ select:focus {
     background-color: var(--accent-hover);
 }
 
+.btn-danger {
+  background: #b3261e;
+  color: #fff;
+}
+
 /* Footer */
 footer {
     text-align: center;
