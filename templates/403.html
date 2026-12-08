@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Acesso negado | Wax&Tracks{% endblock %}
+
+{% block content %}
+    <div style="text-align: center; padding: 4rem 1rem;">
+        <h1 class="page-title">403</h1>
+        <h2>Acesso negado</h2>
+        <p style="margin: 1rem 0 2rem;">
+            Você não tem permissão para acessar esta página.
+        </p>
+        <a href="{% url 'home' %}">← Voltar para a página inicial</a>
+    </div>
+{% endblock %}
