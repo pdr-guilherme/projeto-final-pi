@@ -24,13 +24,17 @@ SENHA_PADRAO = "senha123"  # só pra desenvolvimento, nunca usar em produção
 
 PERMISSOES_MODERADOR = [
     f"{acao}_{modelo}"
-    for modelo in ("obra", "faixa", "artista", "gravadora", "genero")
+    for modelo in (
+        "obra",
+        "faixa",
+        "artista",
+        "gravadora",
+        "genero",
+        "lancamento",
+        "avaliacao",
+    )
     for acao in ("view", "add", "change")
 ] + [
-    "view_lancamento",
-    "change_lancamento",
-    "view_avaliacao",
-    "change_avaliacao",
     "moderar_avaliacao",
 ]
 
@@ -312,7 +316,7 @@ class Command(BaseCommand):
         )
 
     def criar_grupo_moderadores(self):
-        grupo, _criado = Group.objects.get_or_create(name="Moderadores")
+        grupo, _ = Group.objects.get_or_create(name="Moderadores")
         permissoes = Permission.objects.filter(
             content_type__app_label="core", codename__in=PERMISSOES_MODERADOR
         )
