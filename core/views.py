@@ -1,11 +1,12 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import get_object_or_404, redirect, render
 
 from core.forms import CadastroForm
 from core.models import Avaliacao, Genero, Lancamento, PerfilUsuario
+from core.permissions import is_moderador_ou_403
 
 
 def home(request):
