@@ -4,7 +4,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import get_object_or_404, redirect, render
 
-from core.forms import CadastroForm
+from core.forms import CadastroForm, LancamentoForm
 from core.models import Avaliacao, Genero, Lancamento, PerfilUsuario
 from core.permissions import is_moderador_ou_403
 
@@ -38,8 +38,21 @@ def home(request):
     return render(request, "core/home.html", contexto)
 
 
+@login_required()
+@user_passes_test(is_moderador_ou_403)
 def cadastro_lancamento(request):
-    return render(request, "core/cadastro_lancamento.html")
+    if request.method == "POST":
+        form = LancamentoForm(request.POST, request.FILES)
+        if form.is_valid():
+            lancamento = form.save(commit=False)
+            lancamento.criado_por = request.user
+            lancamento.save()
+            messages.success(request, "Lançamento cadastrado com sucesso.")
+            return redirect("home")
+    else:
+        form = LancamentoForm()
+
+    return render(request, "core/cadastro_lancamento.html", {"form": form})
 
 
 def detalhe_lancamento(request, pk):
