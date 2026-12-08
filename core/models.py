@@ -188,6 +188,13 @@ class Faixa(models.Model):
     def __str__(self):
         return self.titulo
 
+    @property
+    def duracao_formatada(self):
+        if not self.duracao:
+            return "-"
+        total = int(self.duracao.total_seconds())
+        return f"{total // 60}:{total % 60:02d}"
+
 
 class ItemAcervo(models.Model):
     class Condicao(models.TextChoices):
@@ -287,6 +294,10 @@ class Avaliacao(models.Model):
 
     def __str__(self):
         return f"{self.usuario.username}: {self.obra} ({self.nota}/10)"
+
+    @property
+    def nota_estrelas(self):
+        return self.nota / 2
 
 
 class PerfilUsuario(models.Model):
