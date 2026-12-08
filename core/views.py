@@ -1,24 +1,64 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required, user_passes_test
-from django.shortcuts import redirect, render
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
 
 from core.forms import CadastroForm
-from core.models import PerfilUsuario
-from core.permissions import is_moderador_ou_403
+from core.models import Avaliacao, Genero, Lancamento, PerfilUsuario
 
 
 def home(request):
-    return render(request, "core/home.html")
+    generos_sel = [g for g in request.GET.getlist("genero") if g.isdigit()]
+    formatos_sel = request.GET.getlist("formato")
+
+    lancamentos = (
+        Lancamento.objects.select_related("obra")
+        .prefetch_related("obra__artistas")
+        .order_by("-criado_em")
+    )
+
+    if generos_sel:
+        lancamentos = lancamentos.filter(obra__generos__in=generos_sel).distinct()
+    if formatos_sel:
+        lancamentos = lancamentos.filter(formato__in=formatos_sel)
+
+    contexto = {
+        "lancamentos": lancamentos[:12],
+        # opções do filtro, vindas do banco / do model
+        "generos": Genero.objects.all(),
+        "formatos": Lancamento.Formato.choices,
+        # para manter os checkboxes marcados depois de filtrar
+        "generos_sel": generos_sel,
+        "formatos_sel": formatos_sel,
+        "filtrando": bool(generos_sel or formatos_sel),
+    }
+
+    return render(request, "core/home.html", contexto)
 
 
 def cadastro_lancamento(request):
     return render(request, "core/cadastro_lancamento.html")
 
 
-def detalhe_lancamento(request):
-    return render(request, "core/detalhe_lancamento.html")
+def detalhe_lancamento(request, pk):
+    lancamento = get_object_or_404(
+        Lancamento.objects.select_related("obra", "gravadora"),
+        pk=pk,
+    )
+    obra = lancamento.obra
+
+    contexto = {
+        "lancamento": lancamento,
+        "obra": obra,
+        "artistas": obra.artistas.all(),
+        "generos": obra.generos.all(),
+        "faixas": obra.faixas.all(),
+        "avaliacoes": obra.avaliacoes.filter(
+            status=Avaliacao.Status.PUBLICADA
+        ).select_related("usuario"),
+    }
+    return render(request, "core/detalhe_lancamento.html", contexto)
 
 
 def detalhe_artista(request):

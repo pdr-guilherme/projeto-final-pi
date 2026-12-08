@@ -5,49 +5,63 @@
 {% block content %}
     <h1 class="page-title">Sua Estante Musical</h1>
     
-    <!-- Filtro Expansível -->
-    <details class="filter-dropdown">
-        <summary class="filter-btn">
-            <span>⚙️ Filtrar por Gênero e Formato</span>
-        </summary>
-        
-        <div class="filter-panel">
-            <div class="filter-group-inline">
-                <h4>Gêneros</h4>
-                <div class="options-row">
-                    <label class="filter-option"><input type="checkbox" name="genero" value="rock"> Rock</label>
-                    <label class="filter-option"><input type="checkbox" name="genero" value="mpb"> MPB</label>
-                    <label class="filter-option"><input type="checkbox" name="genero" value="pop"> Pop Latino</label>
-                    <label class="filter-option"><input type="checkbox" name="genero" value="jazz"> Jazz</label>
-                </div>
-            </div>
+    <form method="get">
+        <details class="filter-dropdown" {% if filtrando %}open{% endif %}>
+            <summary class="filter-btn">
+                <span>⚙️ Filtrar por Gênero e Formato</span>
+            </summary>
 
-            <div class="filter-group-inline">
-                <h4>Formato</h4>
-                <div class="options-row">
-                    <label class="filter-option"><input type="checkbox" name="tipo" value="album"> Álbum</label>
-                    <label class="filter-option"><input type="checkbox" name="tipo" value="ep"> EP</label>
+            <div class="filter-panel">
+                <div class="filter-group-inline">
+                    <h4>Gêneros</h4>
+                    <div class="options-row">
+                        {% for genero in generos %}
+                            <label class="filter-option">
+                                <input type="checkbox" name="genero" value="{{ genero.pk }}"
+                                    {% if genero.pk|stringformat:"s" in generos_sel %}checked{% endif %}>
+                                {{ genero.nome }}
+                            </label>
+                                {% empty %}
+                                    <p>{% if filtrando %}Nenhum lançamento encontrado com esses filtros.{% else %}Nenhum lançamento cadastrado ainda.{% endif %}</p>
+                                {% endfor %}
+                    </div>
                 </div>
-            </div>
-        </div>
-    </details>
 
-    <!-- Grid de Discos (Ocupando a largura total) -->
+                <div class="filter-group-inline">
+                    <h4>Formato</h4>
+                    <div class="options-row">
+                        {% for valor, rotulo in formatos %}
+                            <label class="filter-option">
+                                <input type="checkbox" name="formato" value="{{ valor }}"
+                                    {% if valor in formatos_sel %}checked{% endif %}>
+                                {{ rotulo }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <button type="submit">Filtrar</button>
+                <a href="{% url 'home' %}">Limpar</a>
+            </div>
+        </details>
+    </form>
+
     <div class="album-grid">
-        <a href="{% url 'detalhe_lancamento' %}" style="text-decoration: none; color: inherit;">
+        {% for lancamento in lancamentos %}
+        <a href="{% url 'detalhe_lancamento' lancamento.pk %}" style="text-decoration: none; color: inherit;">
             <div class="album-card">
-                <div class="album-cover"></div>
-                <h2 class="album-title">Falso Brilhante</h2>
-                <p class="album-artist">Elis Regina</p>
+                <div class="album-cover">
+                    {% if lancamento.capa %}
+                        <img src="{{ lancamento.capa.url }}" alt="Capa de {{ lancamento.obra.titulo }}">
+                    {% elif lancamento.obra.capa %}
+                        <img src="{{ lancamento.obra.capa.url }}" alt="Capa de {{ lancamento.obra.titulo }}">
+                    {% endif %}
+                </div>
+                <h2 class="album-title">{{ lancamento.obra.titulo }}</h2>
+                <p class="album-artist">{{ lancamento.obra.artistas.all|join:", " }}</p>
             </div>
         </a>
-
-        <a href="{% url 'detalhe_lancamento' %}" style="text-decoration: none; color: inherit;">
-            <div class="album-card">
-                <div class="album-cover"></div>
-                <h2 class="album-title">Amor a la Mexicana</h2>
-                <p class="album-artist">Thalía</p>
-            </div>
-        </a>
-    </div>
-{% endblock %}
+        {% empty %}
+        <p>Nenhum lançamento cadastrado ainda.</p>
+        {% endfor %}
+    </div>{% endblock %}
