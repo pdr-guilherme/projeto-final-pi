@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Excluir artista | Wax&Tracks{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">Excluir artista</h1>
+
+    <div class="form-container">
+        {% if obras_orfas %}
+            <p>
+                <strong>{{ artista.nome }}</strong> não pode ser excluído, pois é o único
+                artista das obras abaixo, que ficariam sem nenhum artista:
+            </p>
+            <ul style="margin: 1rem 0 1rem 1.5rem;">
+                {% for obra in obras_orfas %}
+                    <li>{{ obra.titulo }} ({{ obra.ano_original }})</li>
+                {% endfor %}
+            </ul>
+            <p>Edite essas obras para incluir outro artista, ou remova-as, e tente de novo.</p>
+        {% else %}
+            <p>
+                Tem certeza que deseja excluir <strong>{{ artista.nome }}</strong>?
+                Essa ação não pode ser desfeita.
+            </p>
+            <form method="post" style="margin-top: 1.5rem;">
+                {% csrf_token %}
+                <button type="submit" class="btn-primary">Sim, excluir</button>
+            </form>
+        {% endif %}
+        <p style="margin-top: 1.5rem;">
+            <a href="{% url 'detalhe_artista' artista.pk %}">Cancelar</a>
+        </p>
+    </div>
+{% endblock %}

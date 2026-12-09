@@ -44,6 +44,8 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
 }
 
 .logo {
@@ -53,11 +55,25 @@ header {
     font-weight: 700;
 }
 
+nav {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.6rem 1.4rem;
+}
+
+nav form {
+    display: inline-flex;
+    margin: 0;
+}
+
 nav a {
     text-decoration: none;
     color: var(--text-main);
-    margin-left: 1.5rem;
-    font-weight: 600;
+    font-weight: 550;
+    font-size: 0.95rem;
     transition: color 0.3s;
 }
 
@@ -419,4 +435,86 @@ footer {
 
 .message-debug {
     --msg-color: #999999;
+}
+
+/* --- Ações (CRUD) --- */
+.actions-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 1.5rem;
+}
+
+.btn-action {
+    display: inline-block;
+    padding: 0.6rem 1.2rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-main);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-action:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+.btn-danger:hover {
+    border-color: #A63A3A;
+    color: #A63A3A;
+}
+
+.album-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+/* --- Avaliações --- */
+.stars {
+    display: inline-block;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.stars::before {
+    content: "★★★★★";
+    --percent: calc(var(--nota) * 10%);
+    background: linear-gradient(90deg, var(--accent-color) var(--percent), var(--border-color) var(--percent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+.review-own {
+    border-left: 5px solid var(--accent-color);
+}
+
+textarea {
+    padding: 0.8rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-family: 'Inter', sans-serif;
+    resize: vertical;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--accent-color);
+}
+
+.errorlist {
+    list-style: none;
+    color: #A63A3A;
+    font-size: 0.85rem;
+    margin-top: 0.4rem;
 }

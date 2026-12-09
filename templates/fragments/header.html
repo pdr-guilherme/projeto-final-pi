@@ -4,6 +4,9 @@
     <a href="{% url 'home' %}">Coleção</a>
     <a href="{% url 'lista_obras' %}">Obras</a>
     {% if user.is_authenticated %}
+      <a href="{% url 'lista_artistas' %}">Artistas</a>
+      <a href="{% url 'lista_gravadoras' %}">Gravadoras</a>
+      <a href="{% url 'lista_generos' %}">Gêneros</a>
       {% if perms.core.moderar_avaliacao %}
         <div class="nav-dropdown">
           <a href="{% url 'cadastro_obra' %}" class="nav-dropdown-trigger">Moderação</a>
@@ -20,7 +23,6 @@
         {% csrf_token %}
         <button type="submit"
                 style="width: auto;
-                       margin-left: 1.5rem;
                        padding: 0.5rem"
                 class="btn-primary">Sair</button>
       </form>
