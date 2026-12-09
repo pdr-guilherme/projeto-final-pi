@@ -3,11 +3,16 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import (
+    login_required,
+    permission_required,
+    user_passes_test,
+)
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Avg, Count, ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from core.forms import (
     AvaliacaoForm,
@@ -15,6 +20,7 @@ from core.forms import (
     FaixaFormSet,
     ItemAcervoForm,
     LancamentoForm,
+    ModeracaoAvaliacaoForm,
     ObraForm,
 )
 from core.models import (
@@ -274,13 +280,19 @@ def detalhe_obra(request, pk):
     minha_oculta = bool(
         minha_avaliacao and minha_avaliacao.status == Avaliacao.Status.OCULTA
     )
+
+    pode_moderar = request.user.has_perm("core.moderar_avaliacao")
+    avaliacoes_qs = (
+        obra.avaliacoes.all() if pode_moderar else publicadas
+    ).select_related("usuario")
+
     contexto = {
         "obra": obra,
         "faixas": faixas,
         "duracao_total": formatar_duracao(duracao_total) if duracao_total else "",
         "lancamentos": lancamentos,
         "ids_acervo": ids_acervo,
-        "avaliacoes": publicadas.select_related("usuario"),
+        "avaliacoes": avaliacoes_qs,
         "resumo": resumo,
         "media_estrelas": media_estrelas,
         "minha_avaliacao": minha_avaliacao,
@@ -483,4 +495,33 @@ def exclusao_avaliacao(request, pk):
         request,
         "core/exclusao_avaliacao.html",
         {"avaliacao": avaliacao, "obra": avaliacao.obra},
+    )
+
+
+@login_required
+@permission_required("core.moderar_avaliacao", raise_exception=True)
+def moderar_avaliacao(request, pk):
+    avaliacao = get_object_or_404(
+        Avaliacao.objects.select_related("obra", "usuario"),
+        pk=pk,
+    )
+
+    if request.method == "POST":
+        form = ModeracaoAvaliacaoForm(request.POST, instance=avaliacao)
+        if form.is_valid():
+            avaliacao_atualizada = form.save(commit=False)
+            avaliacao_atualizada.moderada_por = request.user
+            avaliacao_atualizada.moderada_em = timezone.now()
+            if avaliacao_atualizada.status == Avaliacao.Status.PUBLICADA:
+                avaliacao_atualizada.motivo_moderacao = ""
+            avaliacao_atualizada.save()
+            messages.success(request, "Status da avaliação atualizado.")
+            return redirect("detalhe_obra", pk=avaliacao.obra_id)
+    else:
+        form = ModeracaoAvaliacaoForm(instance=avaliacao)
+
+    return render(
+        request,
+        "core/moderar_avaliacao.html",
+        {"form": form, "avaliacao": avaliacao, "obra": avaliacao.obra},
     )

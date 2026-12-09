@@ -112,9 +112,18 @@
       <p>
         <strong>{{ avaliacao.usuario.username }}</strong>{% if avaliacao.usuario_id == request.user.id %} (você){% endif %}
         • Nota: {{ avaliacao.nota_estrelas|floatformat:"-1" }}/5
+        {% if avaliacao.status == "oculta" %}<span class="tag">Oculta</span>{% endif %}
       </p>
       {% if avaliacao.texto %}<p>{{ avaliacao.texto }}</p>{% endif %}
+      {% if avaliacao.status == "oculta" and avaliacao.motivo_moderacao %}
+        <p><small style="color: #777;">Motivo: {{ avaliacao.motivo_moderacao }}</small></p>
+      {% endif %}
       <small style="color: #777;">Avaliado em {{ avaliacao.criado_em|date:"d/m/Y" }}</small>
+      {% if perms.core.moderar_avaliacao %}
+        <p style="margin-top: 0.5rem;">
+          <a href="{% url 'moderar_avaliacao' avaliacao.pk %}">Moderar avaliação</a>
+        </p>
+      {% endif %}
     </div>
   {% empty %}
     <p>Ainda não há avaliações para esta obra.</p>

@@ -112,3 +112,17 @@ class AvaliacaoForm(forms.ModelForm):
                 }
             ),
         }
+
+
+class ModeracaoAvaliacaoForm(forms.ModelForm):
+    class Meta:
+        model = Avaliacao
+        fields = ("status", "motivo_moderacao")
+        widgets = {
+            "motivo_moderacao": forms.Textarea(
+                attrs={
+                    "rows": 3,
+                    "placeholder": "Informe o motivo da moderação (opcional)...",
+                }
+            ),
+        }

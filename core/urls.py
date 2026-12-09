@@ -30,6 +30,11 @@ urlpatterns = [
         views.exclusao_avaliacao,
         name="exclusao_avaliacao",
     ),
+    path(
+        "avaliacoes/<int:pk>/moderar/",
+        views.moderar_avaliacao,
+        name="moderar_avaliacao",
+    ),
     # Acervo
     path("acervo/", views.meu_acervo, name="meu_acervo"),
     path(
