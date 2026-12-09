@@ -1,33 +1,35 @@
 {% extends 'base.html' %}
-{% block title %}Avaliar {{ obra.titulo }} | Wax&Tracks{% endblock %}
-
+{% block title %}{% if avaliacao %}Editar Avaliação{% else %}Avaliar Obra{% endif %} | Wax&Tracks{% endblock %}
 {% block content %}
-    <h1 class="page-title">
-        {% if avaliacao %}Editar avaliação{% else %}Avaliar{% endif %}: {{ obra.titulo }}
-    </h1>
-
-    <div class="form-container">
-        <form method="post">
-            {% csrf_token %}
-            {{ form.non_field_errors }}
-
-            <div class="form-group">
-                <label for="{{ form.nota.id_for_label }}">{{ form.nota.label }}</label>
-                {{ form.nota }}
-                <small style="color: #777; margin-top: 0.4rem;">{{ form.nota.help_text }}</small>
-                {{ form.nota.errors }}
-            </div>
-
-            <div class="form-group">
-                <label for="{{ form.texto.id_for_label }}">{{ form.texto.label }}</label>
-                {{ form.texto }}
-                {{ form.texto.errors }}
-            </div>
-
-            <button type="submit" class="btn-primary">Salvar avaliação</button>
-        </form>
-        <p style="margin-top: 1.5rem;">
-            <a href="{% url 'detalhe_lancamento' lancamento.pk %}">Cancelar</a>
+  <div style="display: flex;
+              justify-content: center;
+              align-items: center;
+              min-height: 60vh">
+    <div class="form-container" style="width: 100%; max-width: 500px;">
+      <h1 class="page-title" style="text-align: center; margin-bottom: 0.5rem;">
+        {% if avaliacao %}Editar Avaliação{% else %}Avaliar Obra{% endif %}
+      </h1>
+      <p style="text-align: center; margin-bottom: 2rem; font-size: 0.95rem;">
+        <strong>{{ obra.titulo }}</strong> ({{ obra.ano_original }})
+      </p>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          <div class="form-group">
+            {{ field.label_tag }}
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn-primary">
+          {% if avaliacao %}Salvar alterações{% else %}Publicar avaliação{% endif %}
+        </button>
+        <p style="text-align: center; margin-top: 1rem; font-size: 0.9rem;">
+          <a href="{% url 'detalhe_obra' obra.pk %}"
+             style="color: var(--accent-color)">Cancelar</a>
         </p>
+      </form>
     </div>
+  </div>
 {% endblock %}

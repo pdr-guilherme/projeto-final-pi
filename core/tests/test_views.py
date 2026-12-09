@@ -111,32 +111,3 @@ class TestPerfilView:
             f"/contas/{settings.LOGIN_URL}/?next={self.url}",
             fetch_redirect_response=False,  # não precisa seguir até a página de login
         )
-
-
-class TestAreaModeracao:
-    @pytest.fixture(autouse=True)
-    def preparar(self):
-        self.url = reverse("moderacao")
-
-    def test_get_moderador(self, moderador, client: Client):
-        client.force_login(moderador)
-
-        resposta = client.get(self.url)
-
-        assert resposta.status_code == HTTPStatus.OK
-
-    def test_get_nao_autenticado(self, client: Client):
-        resposta = client.get(self.url)
-
-        assertRedirects(
-            resposta,
-            f"/contas/{settings.LOGIN_URL}/?next={self.url}",
-            fetch_redirect_response=False,
-        )
-
-    def test_get_usuario_comum(self, usuario, client: Client):
-        client.force_login(usuario)
-
-        resposta = client.get(self.url)
-
-        assert resposta.status_code == HTTPStatus.FORBIDDEN

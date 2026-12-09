@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}{{ obra.titulo }} | Wax&Tracks{% endblock %}
+{% block content %}
+  <div class="detail-header">
+    <div class="detail-cover">
+      {% if obra.capa %}
+        <img src="{{ obra.capa.url }}" alt="Capa de {{ obra.titulo }}">
+      {% endif %}
+    </div>
+    <div class="detail-info">
+      <h1>{{ obra.titulo }}</h1>
+      <h2>
+        {% for artista in obra.artistas.all %}{{ artista.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        • {{ obra.ano_original }}
+      </h2>
+      <div style="margin-bottom: 1.5rem;">
+        {% for genero in obra.generos.all %}
+          <span class="tag">{{ genero.nome }}</span>
+        {% endfor %}
+        <span class="tag">{{ obra.get_categoria_display }}</span>
+      </div>
+      {% if resumo.total %}
+        <p>Nota média: <strong>{{ media_estrelas|floatformat:1 }}/5</strong> • {{ resumo.total }} avaliação(ões)</p>
+      {% else %}
+        <p>Esta obra ainda não foi avaliada.</p>
+      {% endif %}
+      {% if perms.core.moderar_avaliacao %}
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+          <a href="{% url 'edicao_obra' obra.pk %}" class="btn-primary">Editar obra</a>
+          <a href="{% url 'exclusao_obra' obra.pk %}"
+             class="btn-primary btn-danger">Excluir obra</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  <h2 style="margin-bottom: 1rem;">Edições</h2>
+  <table class="table-list">
+    <tr>
+      <th>Formato</th>
+      <th>Gravadora</th>
+      <th>Lançamento</th>
+      <th style="text-align: right;">Ações</th>
+    </tr>
+    {% for lancamento in lancamentos %}
+      <tr>
+        <td>{{ lancamento.get_formato_display }}</td>
+        <td>{{ lancamento.gravadora.nome }}</td>
+        <td>{{ lancamento.data_lancamento|date:"d/m/Y" }}</td>
+        <td style="text-align: right;">
+          {% if lancamento.pk in ids_acervo %}
+            <span class="tag">No seu acervo</span>
+          {% else %}
+            <a href="{% url 'adicionar_acervo' lancamento.pk %}">Adicionar ao acervo</a>
+          {% endif %}
+          {% if perms.core.moderar_avaliacao %}
+            <a href="{% url 'edicao_lancamento' lancamento.pk %}"
+               class="btn-primary">Editar</a>
+            <a href="{% url 'exclusao_lancamento' lancamento.pk %}"
+               class="btn-primary btn-danger">Excluir</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="4">Nenhuma edição cadastrada.</td>
+      </tr>
+    {% endfor %}
+  </table>
+  {% if perms.core.add_lancamento %}
+    <p style="margin-top: 1rem;">
+      <a href="{% url 'cadastro_lancamento' %}?obra={{ obra.pk }}">+ Adicionar edição</a>
+    </p>
+  {% endif %}
+  <h2 style="margin-top: 3rem; margin-bottom: 1rem;">Faixas</h2>
+  <table class="table-list">
+    <tr>
+      <th style="width: 50px;">#</th>
+      <th>Título da Faixa</th>
+      <th style="text-align: right;">Duração</th>
+    </tr>
+    {% for faixa in faixas %}
+      <tr>
+        <td>{{ faixa.numero }}</td>
+        <td>{{ faixa.titulo }}</td>
+        <td style="text-align: right;">{{ faixa.duracao_formatada }}</td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="3">Nenhuma faixa cadastrada.</td>
+      </tr>
+    {% endfor %}
+  </table>
+  {% if duracao_total %}
+    <p style="text-align: right; margin-top: 0.5rem;"><small>Duração total: {{ duracao_total }}</small></p>
+  {% endif %}
+  <h2 style="margin-top: 3rem; margin-bottom: 1rem;">Avaliações</h2>
+  <div style="margin-bottom: 1.5rem;">
+    {% if minha_avaliacao %}
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        <a href="{% url 'avaliar_obra' obra.pk %}">Editar minha avaliação</a>
+        <a href="{% url 'exclusao_avaliacao' obra.pk %}" style="color: #c0392b;">Excluir minha avaliação</a>
+      </div>
+      {% if minha_oculta %}
+        <p><small style="color: #777;">Sua avaliação foi ocultada pela moderação e não aparece para outros usuários.</small></p>
+      {% endif %}
+    {% else %}
+      <a href="{% url 'avaliar_obra' obra.pk %}">Editar minha avaliação</a>
+    {% endif %}
+  </div>
+  {% for avaliacao in avaliacoes %}
+    <div class="review-card">
+      <p>
+        <strong>{{ avaliacao.usuario.username }}</strong>{% if avaliacao.usuario_id == request.user.id %} (você){% endif %}
+        • Nota: {{ avaliacao.nota_estrelas|floatformat:"-1" }}/5
+        {% if avaliacao.status == "oculta" %}<span class="tag">Oculta</span>{% endif %}
+      </p>
+      {% if avaliacao.texto %}<p>{{ avaliacao.texto }}</p>{% endif %}
+      {% if avaliacao.status == "oculta" and avaliacao.motivo_moderacao %}
+        <p><small style="color: #777;">Motivo: {{ avaliacao.motivo_moderacao }}</small></p>
+      {% endif %}
+      <small style="color: #777;">Avaliado em {{ avaliacao.criado_em|date:"d/m/Y" }}</small>
+      {% if perms.core.moderar_avaliacao %}
+        <p style="margin-top: 0.5rem;">
+          <a href="{% url 'moderar_avaliacao' avaliacao.pk %}">Moderar avaliação</a>
+        </p>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p>Ainda não há avaliações para esta obra.</p>
+  {% endfor %}
+{% endblock %}
