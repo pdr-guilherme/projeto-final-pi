@@ -15,9 +15,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from core.forms import (
+    ArtistaForm,
     AvaliacaoForm,
     CadastroForm,
     FaixaFormSet,
+    GeneroForm,
+    GravadoraForm,
     ItemAcervoForm,
     LancamentoForm,
     ModeracaoAvaliacaoForm,
@@ -27,6 +30,7 @@ from core.models import (
     Artista,
     Avaliacao,
     Genero,
+    Gravadora,
     ItemAcervo,
     Lancamento,
     Obra,
@@ -134,52 +138,6 @@ def edicao_lancamento(request, pk):
         request,
         "core/cadastro_lancamento.html",
         {"form": form, "lancamento": lancamento},
-    )
-
-def avaliar_obra(request, pk):
-    lancamento = get_object_or_404(Lancamento.objects.select_related("obra"), pk=pk)
-    obra = lancamento.obra
-    avaliacao = Avaliacao.objects.filter(usuario=request.user, obra=obra).first()
-
-    form = AvaliacaoForm(request.POST or None, instance=avaliacao)
-    if request.method == "POST":
-        if form.is_valid():
-            nova = form.save(commit=False)
-            nova.usuario = request.user
-            nova.obra = obra
-            nova.save()
-            messages.success(
-                request,
-                "Avaliação atualizada!" if avaliacao else "Avaliação publicada!",
-            )
-            return redirect("detalhe_lancamento", pk=lancamento.pk)
-        messages.error(
-            request, "Não foi possível salvar. Corrija os campos destacados."
-        )
-
-    contexto = {
-        "form": form,
-        "lancamento": lancamento,
-        "obra": obra,
-        "avaliacao": avaliacao,
-    }
-    return render(request, "core/avaliar_obra.html", contexto)
-
-
-@login_required()
-def excluir_avaliacao(request, pk):
-    lancamento = get_object_or_404(Lancamento.objects.select_related("obra"), pk=pk)
-    avaliacao = get_object_or_404(Avaliacao, usuario=request.user, obra=lancamento.obra)
-
-    if request.method == "POST":
-        avaliacao.delete()
-        messages.success(request, "Avaliação excluída com sucesso.")
-        return redirect("detalhe_lancamento", pk=lancamento.pk)
-
-    return render(
-        request,
-        "core/excluir_avaliacao.html",
-        {"lancamento": lancamento, "avaliacao": avaliacao},
     )
 
 
@@ -465,6 +423,8 @@ def edicao_obra(request, pk):
         "core/cadastro_obra.html",
         {"form": form, "formset": formset, "obra": obra},
     )
+
+
 def lista_gravadoras(request):
     gravadoras = Gravadora.objects.annotate(total_lancamentos=Count("lancamentos"))
     return render(request, "core/lista_gravadoras.html", {"gravadoras": gravadoras})
@@ -729,7 +689,7 @@ def exclusao_acervo(request, pk):
     return render(request, "core/exclusao_acervo.html", {"item": item})
 
 
-@login_required
+@login_required()
 def avaliar_obra(request, pk):
     obra = get_object_or_404(Obra, pk=pk)
     avaliacao = Avaliacao.objects.filter(usuario=request.user, obra=obra).first()
@@ -741,38 +701,41 @@ def avaliar_obra(request, pk):
             nova_avaliacao.usuario = request.user
             nova_avaliacao.obra = obra
             nova_avaliacao.save()
-            if avaliacao:
-                messages.success(request, "Sua avaliação foi atualizada.")
-            else:
-                messages.success(request, "Avaliação publicada com sucesso.")
+            messages.success(
+                request,
+                "Avaliação atualizada com sucesso."
+                if avaliacao
+                else "Avaliação publicada com sucesso.",
+            )
             return redirect("detalhe_obra", pk=obra.pk)
+        messages.error(
+            request, "Não foi possível salvar. Corrija os campos destacados."
+        )
     else:
         form = AvaliacaoForm(instance=avaliacao)
 
-    return render(
-        request,
-        "core/avaliar_obra.html",
-        {"form": form, "obra": obra, "avaliacao": avaliacao},
-    )
+    contexto = {
+        "form": form,
+        "obra": obra,
+        "avaliacao": avaliacao,
+    }
+    return render(request, "core/avaliar_obra.html", contexto)
 
 
-@login_required
+@login_required()
 def exclusao_avaliacao(request, pk):
-    avaliacao = get_object_or_404(
-        Avaliacao.objects.select_related("obra"),
-        obra_id=pk,
-        usuario=request.user,
-    )
+    obra = get_object_or_404(Obra, pk=pk)
+    avaliacao = get_object_or_404(Avaliacao, usuario=request.user, obra=obra)
 
     if request.method == "POST":
         avaliacao.delete()
         messages.success(request, "Sua avaliação foi excluída.")
-        return redirect("detalhe_obra", pk=pk)
+        return redirect("detalhe_obra", pk=obra.pk)
 
     return render(
         request,
         "core/exclusao_avaliacao.html",
-        {"avaliacao": avaliacao, "obra": avaliacao.obra},
+        {"obra": obra, "avaliacao": avaliacao},
     )
 
 

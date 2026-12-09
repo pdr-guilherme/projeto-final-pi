@@ -44,22 +44,13 @@ urlpatterns = [
     ),
     path("acervo/<int:pk>/editar/", views.edicao_acervo, name="edicao_acervo"),
     path("acervo/<int:pk>/remover/", views.exclusao_acervo, name="exclusao_acervo"),
-    # Rotas de detalhes
-    path("disco/<int:pk>/", views.detalhe_lancamento, name="detalhe_lancamento"),
-    # rotas de avaliacao
-    path("disco/<int:pk>/avaliar/", views.avaliar_obra, name="avaliar_obra"),
-    path(
-        "disco/<int:pk>/avaliacao/excluir/",
-        views.excluir_avaliacao,
-        name="excluir_avaliacao",
-    ),
     # Rotas de artista
     path("artistas/", views.lista_artistas, name="lista_artistas"),
     path("artistas/novo/", views.cadastro_artista, name="cadastro_artista"),
     path("artistas/<int:pk>/", views.detalhe_artista, name="detalhe_artista"),
     path("artistas/<int:pk>/editar/", views.editar_artista, name="editar_artista"),
     path("artistas/<int:pk>/excluir/", views.excluir_artista, name="excluir_artista"),
-    # Rotas de gravadoraa
+    # Rotas de gravadora
     path("gravadoras/", views.lista_gravadoras, name="lista_gravadoras"),
     path("gravadoras/novo/", views.cadastro_gravadora, name="cadastro_gravadora"),
     path(
@@ -69,7 +60,7 @@ urlpatterns = [
         "gravadoras/<int:pk>/excluir/",
         views.excluir_gravadora,
         name="excluir_gravadora",
-    ),  # noqa: E501
+    ),
     # Rotas de genero
     path("generos/", views.lista_generos, name="lista_generos"),
     path("generos/novo/", views.cadastro_genero, name="cadastro_genero"),

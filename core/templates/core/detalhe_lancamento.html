@@ -23,48 +23,8 @@
         {% for genero in generos %}
           <span class="tag">{{ genero.nome }}</span>
         {% endfor %}
-    </table>
-
-    <h2 style="margin-top: 3rem; margin-bottom: 1rem;">Avaliações</h2>
-
-    {% if user.is_authenticated %}
-        {% if minha_avaliacao %}
-            <div class="review-card review-own">
-                <p>
-                    <strong>Minha avaliação</strong> •
-                    {% include 'fragments/estrelas.html' with avaliacao=minha_avaliacao %}
-                    {% if minha_avaliacao.status == 'oculta' %}
-                        <span class="tag">Oculta pela moderação</span>
-                    {% endif %}
-                </p>
-                {% if minha_avaliacao.texto %}<p>{{ minha_avaliacao.texto }}</p>{% endif %}
-                <small style="color: #777;">Avaliado em {{ minha_avaliacao.criado_em|date:"d/m/Y" }}</small>
-                <div class="actions-row">
-                    <a href="{% url 'avaliar_obra' lancamento.pk %}" class="btn-action">Editar</a>
-                    <a href="{% url 'excluir_avaliacao' lancamento.pk %}" class="btn-action btn-danger">Excluir</a>
-                </div>
-            </div>
-        {% else %}
-            <div class="actions-row" style="margin-bottom: 1.5rem;">
-                <a href="{% url 'avaliar_obra' lancamento.pk %}" class="btn-action">Avaliar esta obra</a>
-            </div>
-        {% endif %}
-    {% else %}
-        <p style="margin-bottom: 1rem;">
-            <a href="{% url 'login' %}?next={{ request.path }}">Entre</a> para avaliar esta obra.
-        </p>
-    {% endif %}
-
-    {% for avaliacao in avaliacoes %}
-        <div class="review-card">
-            <p>
-                <strong>{{ avaliacao.usuario.username }}</strong> •
-                {% include 'fragments/estrelas.html' %}
-            </p>
-            {% if avaliacao.texto %}<p>{{ avaliacao.texto }}</p>{% endif %}
-            <small style="color: #777;">Avaliado em {{ avaliacao.criado_em|date:"d/m/Y" }}</small>
-        </div>
-      {% endif %}
+        <span class="tag">{{ obra.get_categoria_display }}</span>
+      </div>
     </div>
   </div>
   <h2 style="margin-bottom: 1rem;">Faixas</h2>
@@ -86,4 +46,45 @@
       </tr>
     {% endfor %}
   </table>
+  <h2 style="margin-top: 3rem; margin-bottom: 1rem;">Avaliações</h2>
+  {% if user.is_authenticated %}
+    {% if minha_avaliacao %}
+      <div class="review-card review-own">
+        <p>
+          <strong>Minha avaliação</strong> •
+          {% include 'fragments/estrelas.html' with avaliacao=minha_avaliacao %}
+          {% if minha_avaliacao.status == 'oculta' %}
+            <span class="tag">Oculta pela moderação</span>
+          {% endif %}
+        </p>
+        {% if minha_avaliacao.texto %}<p>{{ minha_avaliacao.texto }}</p>{% endif %}
+        <small style="color: #777;">Avaliado em {{ minha_avaliacao.criado_em|date:"d/m/Y" }}</small>
+        <div class="actions-row">
+          <a href="{% url 'avaliar_obra' obra.pk %}" class="btn-action">Editar</a>
+          <a href="{% url 'exclusao_avaliacao' obra.pk %}"
+             class="btn-action btn-danger">Excluir</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="actions-row" style="margin-bottom: 1.5rem;">
+        <a href="{% url 'avaliar_obra' obra.pk %}" class="btn-action">Avaliar esta obra</a>
+      </div>
+    {% endif %}
+  {% else %}
+    <p style="margin-bottom: 1rem;">
+      <a href="{% url 'login' %}?next={{ request.path }}">Entre</a> para avaliar esta obra.
+    </p>
+  {% endif %}
+  {% for avaliacao in avaliacoes %}
+    <div class="review-card">
+      <p>
+        <strong>{{ avaliacao.usuario.username }}</strong> •
+        {% include 'fragments/estrelas.html' %}
+      </p>
+      {% if avaliacao.texto %}<p>{{ avaliacao.texto }}</p>{% endif %}
+      <small style="color: #777;">Avaliado em {{ avaliacao.criado_em|date:"d/m/Y" }}</small>
+    </div>
+  {% empty %}
+    <p>Ainda não há avaliações para esta obra.</p>
+  {% endfor %}
 {% endblock %}
