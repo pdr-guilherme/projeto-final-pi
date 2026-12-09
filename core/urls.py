@@ -6,10 +6,10 @@ urlpatterns = [
     # Rota principal (Home)
     path("", views.home, name="home"),
     # Lançamentos
-    path("lancamentos/criar/", views.cadastro_lancamento, name="cadastro_lancamento"),
-    path("disco/<int:pk>/", views.detalhe_lancamento, name="detalhe_lancamento"),
+    path("lancamentos/novo/", views.cadastro_lancamento, name="cadastro_lancamento"),
+    path("lancamentos/<int:pk>/", views.detalhe_lancamento, name="detalhe_lancamento"),
     path(
-        "lancamento/<int:pk>/editar/",
+        "lancamentos/<int:pk>/editar/",
         views.edicao_lancamento,
         name="edicao_lancamento",
     ),
