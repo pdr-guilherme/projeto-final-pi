@@ -9,8 +9,8 @@ from django.contrib.auth.decorators import (
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 
-from core.forms import ArtistaForm, CadastroForm
-from core.models import Artista, Avaliacao, Genero, Lancamento, PerfilUsuario
+from core.forms import ArtistaForm, CadastroForm, GravadoraForm
+from core.models import Artista, Avaliacao, Genero, Gravadora, Lancamento, PerfilUsuario
 from core.permissions import is_moderador_ou_403
 
 
@@ -175,6 +175,80 @@ def cadastro_view(request):
         form = CadastroForm()
 
     return render(request, "core/cadastro.html", {"form": form})
+
+
+@login_required()
+def lista_gravadoras(request):
+    gravadoras = Gravadora.objects.annotate(total_lancamentos=Count("lancamentos"))
+    return render(request, "core/lista_gravadoras.html", {"gravadoras": gravadoras})
+
+
+@login_required()
+@permission_required("core.add_gravadora", raise_exception=True)
+def cadastro_gravadora(request):
+    form = GravadoraForm(request.POST or None)
+    if request.method == "POST":
+        if form.is_valid():
+            gravadora = form.save()
+            messages.success(
+                request, f"Gravadora {gravadora.nome} cadastrada com sucesso!"
+            )
+            return redirect("lista_gravadoras")
+        messages.error(
+            request, "Não foi possível salvar. Corrija os campos destacados."
+        )
+    return render(
+        request,
+        "core/form_gravadora.html",
+        {"form": form, "titulo": "Nova gravadora"},
+    )
+
+
+@login_required()
+@permission_required("core.change_gravadora", raise_exception=True)
+def editar_gravadora(request, pk):
+    gravadora = get_object_or_404(Gravadora, pk=pk)
+    form = GravadoraForm(request.POST or None, instance=gravadora)
+    if request.method == "POST":
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request, f"Gravadora {gravadora.nome} atualizada com sucesso!"
+            )
+            return redirect("lista_gravadoras")
+        messages.error(
+            request, "Não foi possível salvar. Corrija os campos destacados."
+        )
+    return render(
+        request,
+        "core/form_gravadora.html",
+        {"form": form, "titulo": f"Editar gravadora: {gravadora.nome}"},
+    )
+
+
+@login_required()
+@permission_required("core.delete_gravadora", raise_exception=True)
+def excluir_gravadora(request, pk):
+    gravadora = get_object_or_404(Gravadora, pk=pk)
+
+    if request.method == "POST":
+        nome = gravadora.nome
+        try:
+            gravadora.delete()
+        except ProtectedError:
+            messages.error(
+                request,
+                f"Não é possível excluir {nome}: existem lançamentos cadastrados com essa gravadora.",
+            )
+            return redirect("lista_gravadoras")
+        messages.success(request, f"Gravadora {nome} excluída com sucesso.")
+        return redirect("lista_gravadoras")
+
+    return render(
+        request,
+        "core/excluir_gravadora.html",
+        {"gravadora": gravadora, "total_lancamentos": gravadora.lancamentos.count()},
+    )
 
 
 def cadastro_auxiliar(request):

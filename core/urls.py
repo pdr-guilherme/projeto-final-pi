@@ -16,6 +16,17 @@ urlpatterns = [
     path("artistas/<int:pk>/", views.detalhe_artista, name="detalhe_artista"),
     path("artistas/<int:pk>/editar/", views.editar_artista, name="editar_artista"),
     path("artistas/<int:pk>/excluir/", views.excluir_artista, name="excluir_artista"),
+    # Rotas de gravadoraa
+    path("gravadoras/", views.lista_gravadoras, name="lista_gravadoras"),
+    path("gravadoras/novo/", views.cadastro_gravadora, name="cadastro_gravadora"),
+    path(
+        "gravadoras/<int:pk>/editar/", views.editar_gravadora, name="editar_gravadora"
+    ),
+    path(
+        "gravadoras/<int:pk>/excluir/",
+        views.excluir_gravadora,
+        name="excluir_gravadora",
+    ),  # noqa: E501
     # Rotas de usuário
     path("contas/", include("django.contrib.auth.urls")),
     path("cadastro/", views.cadastro_view, name="cadastro"),

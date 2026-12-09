@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Gravadoras | Wax&Tracks{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">Gravadoras</h1>
+
+    {% if perms.core.add_gravadora %}
+        <div class="actions-row" style="margin-bottom: 2rem;">
+            <a href="{% url 'cadastro_gravadora' %}" class="btn-action">+ Nova gravadora</a>
+        </div>
+    {% endif %}
+
+    <table class="table-list">
+        <tr>
+            <th>Nome</th>
+            <th>País</th>
+            <th>Ano de formação</th>
+            <th>Lançamentos</th>
+            {% if perms.core.change_gravadora or perms.core.delete_gravadora %}
+                <th style="text-align: right;">Ações</th>
+            {% endif %}
+        </tr>
+        {% for gravadora in gravadoras %}
+        <tr>
+            <td>{{ gravadora.nome }}</td>
+            <td>{{ gravadora.pais.name }}</td>
+            <td>{{ gravadora.ano_formacao|default:"-" }}</td>
+            <td>{{ gravadora.total_lancamentos }}</td>
+            {% if perms.core.change_gravadora or perms.core.delete_gravadora %}
+            <td style="text-align: right;">
+                {% if perms.core.change_gravadora %}
+                    <a href="{% url 'editar_gravadora' gravadora.pk %}">Editar</a>
+                {% endif %}
+                {% if perms.core.delete_gravadora %}
+                    • <a href="{% url 'excluir_gravadora' gravadora.pk %}">Excluir</a>
+                {% endif %}
+            </td>
+            {% endif %}
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">Nenhuma gravadora cadastrada ainda.</td>
+        </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

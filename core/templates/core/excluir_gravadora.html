@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Excluir gravadora | Wax&Tracks{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">Excluir gravadora</h1>
+
+    <div class="form-container">
+        {% if total_lancamentos %}
+            <p>
+                <strong>{{ gravadora.nome }}</strong> não pode ser excluída, pois possui
+                {{ total_lancamentos }} lançamento{{ total_lancamentos|pluralize }} cadastrado{{ total_lancamentos|pluralize }}.
+            </p>
+            <p style="margin-top: 1rem;">
+                Remova ou altere esses lançamentos antes de excluir a gravadora.
+            </p>
+        {% else %}
+            <p>
+                Tem certeza que deseja excluir <strong>{{ gravadora.nome }}</strong>?
+                Essa ação não pode ser desfeita.
+            </p>
+            <form method="post" style="margin-top: 1.5rem;">
+                {% csrf_token %}
+                <button type="submit" class="btn-primary">Sim, excluir</button>
+            </form>
+        {% endif %}
+        <p style="margin-top: 1.5rem;">
+            <a href="{% url 'lista_gravadoras' %}">Cancelar</a>
+        </p>
+    </div>
+{% endblock %}
