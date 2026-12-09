@@ -24,6 +24,12 @@ urlpatterns = [
     path("obras/nova/", views.cadastro_obra, name="cadastro_obra"),
     path("obras/<int:pk>/editar/", views.edicao_obra, name="edicao_obra"),
     path("obras/<int:pk>/apagar/", views.exclusao_obra, name="exclusao_obra"),
+    path("obras/<int:pk>/avaliar/", views.avaliar_obra, name="avaliar_obra"),
+    path(
+        "obras/<int:pk>/avaliar/apagar/",
+        views.exclusao_avaliacao,
+        name="exclusao_avaliacao",
+    ),
     # Acervo
     path("acervo/", views.meu_acervo, name="meu_acervo"),
     path(

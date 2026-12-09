@@ -96,12 +96,15 @@
   <h2 style="margin-top: 3rem; margin-bottom: 1rem;">Avaliações</h2>
   <div style="margin-bottom: 1.5rem;">
     {% if minha_avaliacao %}
-      {% comment %} <a href="{% url 'avaliar_obra' obra.pk %}">Editar minha avaliação</a> {% endcomment %}
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        <a href="{% url 'avaliar_obra' obra.pk %}">Editar minha avaliação</a>
+        <a href="{% url 'exclusao_avaliacao' obra.pk %}" style="color: #c0392b;">Excluir minha avaliação</a>
+      </div>
       {% if minha_oculta %}
         <p><small style="color: #777;">Sua avaliação foi ocultada pela moderação e não aparece para outros usuários.</small></p>
       {% endif %}
     {% else %}
-      {% comment %} <a href="{% url 'avaliar_obra' obra.pk %}" class="btn-primary">Avaliar esta obra</a> {% endcomment %}
+      <a href="{% url 'avaliar_obra' obra.pk %}">Editar minha avaliação</a>
     {% endif %}
   </div>
   {% for avaliacao in avaliacoes %}

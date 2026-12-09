@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.forms import inlineformset_factory
 
-from core.models import Faixa, ItemAcervo, Lancamento, Obra
+from core.models import Avaliacao, Faixa, ItemAcervo, Lancamento, Obra
 
 
 class CadastroForm(UserCreationForm):
@@ -88,3 +88,27 @@ class ItemAcervoForm(forms.ModelForm):
                     "Este lançamento já está cadastrado no seu acervo."
                 )
         return cleaned_data
+
+
+class AvaliacaoForm(forms.ModelForm):
+    NOTAS_CHOICES = [
+        (i, f"{i / 2:g} estrela{'s' if i > 2 else ''}") for i in range(1, 11)
+    ]
+
+    nota = forms.TypedChoiceField(
+        label="Nota",
+        choices=NOTAS_CHOICES,
+        coerce=int,
+    )
+
+    class Meta:
+        model = Avaliacao
+        fields = ("nota", "texto")
+        widgets = {
+            "texto": forms.Textarea(
+                attrs={
+                    "rows": 4,
+                    "placeholder": "Escreva sua opinião sobre a obra (opcional)...",
+                }
+            ),
+        }

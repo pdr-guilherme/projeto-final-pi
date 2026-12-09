@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Excluir Avaliação | Wax&Tracks{% endblock %}
+{% block content %}
+  <div style="display: flex;
+              justify-content: center;
+              align-items: center;
+              min-height: 60vh">
+    <div class="form-container" style="width: 100%; max-width: 450px;">
+      <h1 class="page-title" style="text-align: center; margin-bottom: 1rem;">Excluir Avaliação</h1>
+      <p style="text-align: center; margin-bottom: 2rem;">
+        Tem certeza que quer excluir sua avaliação de <strong>{{ obra.titulo }}</strong>?
+        Essa ação não pode ser desfeita.
+      </p>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn-primary btn-danger">Sim, excluir</button>
+        <p style="text-align: center; margin-top: 1rem; font-size: 0.9rem;">
+          <a href="{% url 'detalhe_obra' obra.pk %}"
+             style="color: var(--accent-color)">Cancelar</a>
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

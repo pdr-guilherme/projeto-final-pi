@@ -10,6 +10,7 @@ from django.db.models import Avg, Count, ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from core.forms import (
+    AvaliacaoForm,
     CadastroForm,
     FaixaFormSet,
     ItemAcervoForm,
@@ -446,3 +447,50 @@ def exclusao_acervo(request, pk):
         return redirect("meu_acervo")
 
     return render(request, "core/exclusao_acervo.html", {"item": item})
+
+
+@login_required
+def avaliar_obra(request, pk):
+    obra = get_object_or_404(Obra, pk=pk)
+    avaliacao = Avaliacao.objects.filter(usuario=request.user, obra=obra).first()
+
+    if request.method == "POST":
+        form = AvaliacaoForm(request.POST, instance=avaliacao)
+        if form.is_valid():
+            nova_avaliacao = form.save(commit=False)
+            nova_avaliacao.usuario = request.user
+            nova_avaliacao.obra = obra
+            nova_avaliacao.save()
+            if avaliacao:
+                messages.success(request, "Sua avaliação foi atualizada.")
+            else:
+                messages.success(request, "Avaliação publicada com sucesso.")
+            return redirect("detalhe_obra", pk=obra.pk)
+    else:
+        form = AvaliacaoForm(instance=avaliacao)
+
+    return render(
+        request,
+        "core/avaliar_obra.html",
+        {"form": form, "obra": obra, "avaliacao": avaliacao},
+    )
+
+
+@login_required
+def exclusao_avaliacao(request, pk):
+    avaliacao = get_object_or_404(
+        Avaliacao.objects.select_related("obra"),
+        obra_id=pk,
+        usuario=request.user,
+    )
+
+    if request.method == "POST":
+        avaliacao.delete()
+        messages.success(request, "Sua avaliação foi excluída.")
+        return redirect("detalhe_obra", pk=pk)
+
+    return render(
+        request,
+        "core/exclusao_avaliacao.html",
+        {"avaliacao": avaliacao, "obra": avaliacao.obra},
+    )
