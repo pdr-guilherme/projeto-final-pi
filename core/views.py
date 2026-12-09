@@ -1,11 +1,16 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import (
+    login_required,
+    permission_required,
+    user_passes_test,
+)
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 
-from core.forms import CadastroForm
-from core.models import Avaliacao, Genero, Lancamento, PerfilUsuario
+from core.forms import ArtistaForm, CadastroForm
+from core.models import Artista, Avaliacao, Genero, Lancamento, PerfilUsuario
 from core.permissions import is_moderador_ou_403
 
 
@@ -62,8 +67,91 @@ def detalhe_lancamento(request, pk):
     return render(request, "core/detalhe_lancamento.html", contexto)
 
 
-def detalhe_artista(request):
-    return render(request, "core/detalhe_artista.html")
+@login_required()
+def lista_artistas(request):
+    artistas = Artista.objects.annotate(total_obras=Count("obras"))
+    return render(request, "core/lista_artistas.html", {"artistas": artistas})
+
+
+@login_required()
+def detalhe_artista(request, pk):
+    artista = get_object_or_404(Artista, pk=pk)
+    obras = artista.obras.prefetch_related("lancamentos")
+    return render(
+        request,
+        "core/detalhe_artista.html",
+        {"artista": artista, "obras": obras},
+    )
+
+
+@login_required()
+@permission_required("core.add_artista", raise_exception=True)
+def cadastro_artista(request):
+    form = ArtistaForm(request.POST or None, request.FILES or None)
+    if request.method == "POST":
+        if form.is_valid():
+            artista = form.save()
+            messages.success(request, f"Artista {artista.nome} cadastrado com sucesso!")
+            return redirect("detalhe_artista", pk=artista.pk)
+        messages.error(
+            request, "Não foi possível salvar. Corrija os campos destacados."
+        )
+    return render(
+        request,
+        "core/form_artista.html",
+        {"form": form, "titulo": "Novo artista"},
+    )
+
+
+@login_required()
+@permission_required("core.change_artista", raise_exception=True)
+def editar_artista(request, pk):
+    artista = get_object_or_404(Artista, pk=pk)
+    form = ArtistaForm(request.POST or None, request.FILES or None, instance=artista)
+    if request.method == "POST":
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"Artista {artista.nome} atualizado com sucesso!")
+            return redirect("detalhe_artista", pk=artista.pk)
+        messages.error(
+            request, "Não foi possível salvar. Corrija os campos destacados."
+        )
+    return render(
+        request,
+        "core/form_artista.html",
+        {"form": form, "titulo": f"Editar artista: {artista.nome}", "artista": artista},
+    )
+
+
+@login_required()
+@permission_required("core.delete_artista", raise_exception=True)
+def excluir_artista(request, pk):
+    artista = get_object_or_404(Artista, pk=pk)
+
+    # obras em que este é o único artista: ficariam sem nenhum artista
+    obras_orfas = [
+        obra
+        for obra in artista.obras.prefetch_related("artistas")
+        if len(obra.artistas.all()) == 1
+    ]
+
+    if request.method == "POST":
+        if obras_orfas:
+            messages.error(
+                request,
+                "Não é possível excluir: há obras que ficariam sem artista.",
+            )
+            return redirect("detalhe_artista", pk=artista.pk)
+        nome = artista.nome
+        artista.delete()
+        messages.success(request, f"Artista {nome} excluído com sucesso.")
+        return redirect("lista_artistas")
+
+    return render(
+        request,
+        "core/excluir_artista.html",
+        {"artista": artista, "obras_orfas": obras_orfas},
+    )
 
 
 @login_required()

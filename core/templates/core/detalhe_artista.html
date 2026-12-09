@@ -1,24 +1,59 @@
 {% extends 'base.html' %}
-{% block title %}Artista | Wax&Tracks{% endblock %}
+{% block title %}{{ artista.nome }} | Wax&Tracks{% endblock %}
 
 {% block content %}
-    <div class="detail-header" style="align-items: center;">
-        <div class="detail-cover" style="border-radius: 50%;"></div> <!-- Foto circular -->
+    <div class="detail-header">
+        <div class="detail-cover">
+            {% if artista.foto %}
+                <img src="{{ artista.foto.url }}" alt="Foto de {{ artista.nome }}">
+            {% endif %}
+        </div>
         <div class="detail-info">
-            <h1>Thalía</h1>
-            <h2>País: México • Formação/Nascimento: 1971</h2>
-            <p>Cantora, atriz e empresária mexicana, considerada a "Rainha do Pop Latino". Conhecida por sua enorme contribuição à música latina mundial.</p>
+            <h1>{{ artista.nome }}</h1>
+            <h2>
+                {{ artista.pais.name }}
+                {% if artista.ano_formacao %}• Formado em {{ artista.ano_formacao }}{% endif %}
+            </h2>
+
+            <p>{{ artista.bio|default:"Nenhuma biografia cadastrada." }}</p>
+
+            <div class="actions-row">
+                {% if perms.core.change_artista %}
+                    <a href="{% url 'editar_artista' artista.pk %}" class="btn-action">Editar</a>
+                {% endif %}
+                {% if perms.core.delete_artista %}
+                    <a href="{% url 'excluir_artista' artista.pk %}" class="btn-action btn-danger">Excluir</a>
+                {% endif %}
+                <a href="{% url 'lista_artistas' %}">← Todos os artistas</a>
+            </div>
         </div>
     </div>
 
-    <h2>Lançamentos na Coleção</h2>
-    <br>
-    <div class="album-grid">
-        <div class="album-card">
-            <div class="album-cover"></div>
-            <h2 class="album-title">Amor a la Mexicana</h2>
-            <p class="album-artist">1997</p>
-        </div>
-        <!-- Mais discos entrariam aqui -->
-    </div>
+    <h2 style="margin-bottom: 1rem;">Obras</h2>
+    <table class="table-list">
+        <tr>
+            <th>Título</th>
+            <th>Categoria</th>
+            <th>Ano</th>
+            <th>Edições</th>
+        </tr>
+        {% for obra in obras %}
+        <tr>
+            <td>{{ obra.titulo }}</td>
+            <td>{{ obra.get_categoria_display }}</td>
+            <td>{{ obra.ano_original }}</td>
+            <td>
+                {% for lancamento in obra.lancamentos.all %}
+                    <a href="{% url 'detalhe_lancamento' lancamento.pk %}">{{ lancamento.get_formato_display }}</a>{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    -
+                {% endfor %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">Nenhuma obra cadastrada para este artista.</td>
+        </tr>
+        {% endfor %}
+    </table>
 {% endblock %}

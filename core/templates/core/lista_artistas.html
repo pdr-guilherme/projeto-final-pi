@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Artistas | Wax&Tracks{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">Artistas</h1>
+
+    {% if perms.core.add_artista %}
+        <div class="actions-row" style="margin-bottom: 2rem;">
+            <a href="{% url 'cadastro_artista' %}" class="btn-action">+ Novo artista</a>
+        </div>
+    {% endif %}
+
+    <div class="album-grid">
+        {% for artista in artistas %}
+        <a href="{% url 'detalhe_artista' artista.pk %}" style="text-decoration: none; color: inherit;">
+            <div class="album-card">
+                <div class="album-cover">
+                    {% if artista.foto %}
+                        <img src="{{ artista.foto.url }}" alt="Foto de {{ artista.nome }}">
+                    {% endif %}
+                </div>
+                <h2 class="album-title">{{ artista.nome }}</h2>
+                <p class="album-artist">{{ artista.pais.name }} • {{ artista.total_obras }} obra{{ artista.total_obras|pluralize }}</p>
+            </div>
+        </a>
+        {% empty %}
+        <p>Nenhum artista cadastrado ainda.</p>
+        {% endfor %}
+    </div>
+{% endblock %}
