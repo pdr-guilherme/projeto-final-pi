@@ -9,9 +9,36 @@ urlpatterns = [
     path("cadastro/lancamento/", views.cadastro_lancamento, name="cadastro_lancamento"),
     path("cadastro/auxiliar/", views.cadastro_auxiliar, name="cadastro_auxiliar"),
     # Rotas de detalhes
-    path('disco/<int:pk>/', views.detalhe_lancamento, name='detalhe_lancamento'),
-    path('artista/detalhes/', views.detalhe_artista, name='detalhe_artista'),
-    
+    path("disco/<int:pk>/", views.detalhe_lancamento, name="detalhe_lancamento"),
+    # rotas de avaliacao
+    path("disco/<int:pk>/avaliar/", views.avaliar_obra, name="avaliar_obra"),
+    path(
+        "disco/<int:pk>/avaliacao/excluir/",
+        views.excluir_avaliacao,
+        name="excluir_avaliacao",
+    ),
+    # Rotas de artista
+    path("artistas/", views.lista_artistas, name="lista_artistas"),
+    path("artistas/novo/", views.cadastro_artista, name="cadastro_artista"),
+    path("artistas/<int:pk>/", views.detalhe_artista, name="detalhe_artista"),
+    path("artistas/<int:pk>/editar/", views.editar_artista, name="editar_artista"),
+    path("artistas/<int:pk>/excluir/", views.excluir_artista, name="excluir_artista"),
+    # Rotas de gravadoraa
+    path("gravadoras/", views.lista_gravadoras, name="lista_gravadoras"),
+    path("gravadoras/novo/", views.cadastro_gravadora, name="cadastro_gravadora"),
+    path(
+        "gravadoras/<int:pk>/editar/", views.editar_gravadora, name="editar_gravadora"
+    ),
+    path(
+        "gravadoras/<int:pk>/excluir/",
+        views.excluir_gravadora,
+        name="excluir_gravadora",
+    ),  # noqa: E501
+    # Rotas de genero
+    path("generos/", views.lista_generos, name="lista_generos"),
+    path("generos/novo/", views.cadastro_genero, name="cadastro_genero"),
+    path("generos/<int:pk>/editar/", views.editar_genero, name="editar_genero"),
+    path("generos/<int:pk>/excluir/", views.excluir_genero, name="excluir_genero"),
     # Rotas de usuário
     path("contas/", include("django.contrib.auth.urls")),
     path("cadastro/", views.cadastro_view, name="cadastro"),

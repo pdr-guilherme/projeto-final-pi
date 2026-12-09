@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }} | Wax&Tracks{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">{{ titulo }}</h1>
+
+    <div class="form-container">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            {% for campo in form %}
+                <div class="form-group">
+                    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                    {{ campo }}
+                    {{ campo.errors }}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn-primary">Salvar artista</button>
+        </form>
+        <p style="margin-top: 1.5rem;">
+            {% if artista %}
+                <a href="{% url 'detalhe_artista' artista.pk %}">Cancelar</a>
+            {% else %}
+                <a href="{% url 'lista_artistas' %}">Cancelar</a>
+            {% endif %}
+        </p>
+    </div>
+{% endblock %}

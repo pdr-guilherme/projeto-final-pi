@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }} | Wax&Tracks{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">{{ titulo }}</h1>
+
+    <div class="form-container">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            {% for campo in form %}
+                <div class="form-group">
+                    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                    {{ campo }}
+                    {{ campo.errors }}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn-primary">Salvar gênero</button>
+        </form>
+        <p style="margin-top: 1.5rem;">
+            <a href="{% url 'lista_generos' %}">Cancelar</a>
+        </p>
+    </div>
+{% endblock %}

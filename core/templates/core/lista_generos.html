@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Gêneros | Wax&Tracks{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">Gêneros</h1>
+
+    {% if perms.core.add_genero %}
+        <div class="actions-row" style="margin-bottom: 2rem;">
+            <a href="{% url 'cadastro_genero' %}" class="btn-action">+ Novo gênero</a>
+        </div>
+    {% endif %}
+
+    <table class="table-list">
+        <tr>
+            <th>Nome</th>
+            <th>Obras</th>
+            {% if perms.core.change_genero or perms.core.delete_genero %}
+                <th style="text-align: right;">Ações</th>
+            {% endif %}
+        </tr>
+        {% for genero in generos %}
+        <tr>
+            <td>{{ genero.nome }}</td>
+            <td>{{ genero.total_obras }}</td>
+            {% if perms.core.change_genero or perms.core.delete_genero %}
+            <td style="text-align: right;">
+                {% if perms.core.change_genero %}
+                    <a href="{% url 'editar_genero' genero.pk %}">Editar</a>
+                {% endif %}
+                {% if perms.core.delete_genero %}
+                    • <a href="{% url 'excluir_genero' genero.pk %}">Excluir</a>
+                {% endif %}
+            </td>
+            {% endif %}
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">Nenhum gênero cadastrado ainda.</td>
+        </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

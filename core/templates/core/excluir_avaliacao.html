@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Excluir avaliação | Wax&Tracks{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">Excluir avaliação</h1>
+
+    <div class="form-container">
+        <p>
+            Tem certeza que deseja excluir a sua avaliação de
+            <strong>{{ lancamento.obra.titulo }}</strong>? Essa ação não pode ser desfeita.
+        </p>
+        <form method="post" style="margin-top: 1.5rem;">
+            {% csrf_token %}
+            <button type="submit" class="btn-primary">Sim, excluir</button>
+        </form>
+        <p style="margin-top: 1.5rem;">
+            <a href="{% url 'detalhe_lancamento' lancamento.pk %}">Cancelar</a>
+        </p>
+    </div>
+{% endblock %}
