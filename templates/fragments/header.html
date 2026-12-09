@@ -2,12 +2,19 @@
   <a href="{% url 'home' %}" class="logo">Wax&Tracks</a>
   <nav>
     <a href="{% url 'home' %}">Coleção</a>
-    <a href="{% url 'cadastro_lancamento' %}">+ Adicionar Disco</a>
-    <a href="{% url 'cadastro_auxiliar' %}">Cadastros Básicos</a>
+    <a href="{% url 'lista_obras' %}">Obras</a>
     {% if user.is_authenticated %}
       {% if perms.core.moderar_avaliacao %}
-        <a href="{% url 'moderacao' %}">Painel de moderadores</a>
+        <div class="nav-dropdown">
+          <a href="{% url 'cadastro_obra' %}" class="nav-dropdown-trigger">Moderação</a>
+          <div class="nav-dropdown-menu">
+            <a href="{% url 'cadastro_obra' %}">Nova obra</a>
+            <a href="{% url 'lista_obras' %}">Gerenciar obras</a>
+            <a href="{% url 'cadastro_lancamento' %}">Novo lançamento</a>
+          </div>
+        </div>
       {% endif %}
+      <a href="{% url 'meu_acervo' %}">Meu acervo</a>
       <a href="{% url 'perfil' %}">{{ user.username }}</a>
       <form method="post" action="{% url 'logout' %}" style="display: inline;">
         {% csrf_token %}

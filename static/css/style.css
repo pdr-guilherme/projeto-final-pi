@@ -65,6 +65,37 @@ nav a:hover {
     color: var(--accent-color);
 }
 
+.nav-dropdown {
+    position: relative;
+    display: inline-block;
+  }
+
+.nav-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 190px;
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  padding: 0.4rem 0;
+  z-index: 100;
+}
+
+  .nav-dropdown-menu a {
+    display: block;
+    padding: 0.55rem 1rem;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .nav-dropdown:hover .nav-dropdown-menu,
+  .nav-dropdown:focus-within .nav-dropdown-menu {
+    display: block;
+  }
+
 /* Container Principal */
 main {
     flex: 1;
