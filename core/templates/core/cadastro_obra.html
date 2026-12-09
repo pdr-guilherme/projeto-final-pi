@@ -5,7 +5,7 @@
               justify-content: center;
               align-items: center;
               min-height: 60vh">
-    <div class="form-container" style="width: 100%; max-width: 500px;">
+    <div class="form-container" style="width: 100%; max-width: 720px;">
       <h1 class="page-title" style="text-align: center; margin-bottom: 1rem;">
         {% if obra %}Editar Obra{% else %}Nova Obra{% endif %}
       </h1>
@@ -22,6 +22,99 @@
             {{ field.errors }}
           </div>
         {% endfor %}
+        <h2 style="margin-top: 2rem; margin-bottom: 1rem;">Faixas</h2>
+        {{ formset.management_form }}
+        {{ formset.non_form_errors }}
+        <div id="faixas-container">
+          {% for faixa_form in formset %}
+            <div class="faixa-item"
+                 style="border: 1px solid #ddd;
+                        padding: 0.75rem;
+                        margin-bottom: 0.75rem">
+              {% for hidden in faixa_form.hidden_fields %}{{ hidden }}{% endfor %}
+              {{ faixa_form.non_field_errors }}
+              <div style="display: flex;
+                          gap: 0.75rem;
+                          flex-wrap: wrap;
+                          align-items: flex-start">
+                <div class="form-group" style="width: 90px; margin-bottom: 0;">
+                  {{ faixa_form.numero.label_tag }}
+                  {{ faixa_form.numero }}
+                  {{ faixa_form.numero.errors }}
+                </div>
+                <div class="form-group"
+                     style="flex: 1;
+                            min-width: 180px;
+                            margin-bottom: 0">
+                  {{ faixa_form.titulo.label_tag }}
+                  {{ faixa_form.titulo }}
+                  {{ faixa_form.titulo.errors }}
+                </div>
+                <div class="form-group" style="width: 140px; margin-bottom: 0;">
+                  {{ faixa_form.duracao.label_tag }}
+                  {{ faixa_form.duracao }}
+                  {{ faixa_form.duracao.errors }}
+                </div>
+                {% if formset.can_delete %}
+                  <div class="form-group" style="margin-bottom: 0; align-self: center;">
+                    <label style="display: inline-flex;
+                                  align-items: center;
+                                  gap: 0.25rem;
+                                  cursor: pointer">
+                      {{ faixa_form.DELETE }}
+                      <span>Remover</span>
+                    </label>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <template id="empty-faixa-template">
+          <div class="faixa-item"
+               style="border: 1px solid #ddd;
+                      padding: 0.75rem;
+                      margin-bottom: 0.75rem">
+            {% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+            <div style="display: flex;
+                        gap: 0.75rem;
+                        flex-wrap: wrap;
+                        align-items: flex-start">
+              <div class="form-group" style="width: 90px; margin-bottom: 0;">
+                {{ formset.empty_form.numero.label_tag }}
+                {{ formset.empty_form.numero }}
+              </div>
+              <div class="form-group"
+                   style="flex: 1;
+                          min-width: 180px;
+                          margin-bottom: 0">
+                {{ formset.empty_form.titulo.label_tag }}
+                {{ formset.empty_form.titulo }}
+              </div>
+              <div class="form-group" style="width: 140px; margin-bottom: 0;">
+                {{ formset.empty_form.duracao.label_tag }}
+                {{ formset.empty_form.duracao }}
+              </div>
+              {% if formset.can_delete %}
+                <div class="form-group" style="margin-bottom: 0; align-self: center;">
+                  <label style="display: inline-flex;
+                                align-items: center;
+                                gap: 0.25rem;
+                                cursor: pointer">
+                    {{ formset.empty_form.DELETE }}
+                    <span>Remover</span>
+                  </label>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </template>
+        <p style="margin-bottom: 1.5rem;">
+          <button type="button"
+                  id="adicionar-faixa"
+                  class="btn-primary"
+                  style="width: auto">+ Adicionar faixa</button>
+        </p>
         <button type="submit" class="btn-primary">{% if obra %}Salvar alterações{% else %}Salvar Obra{% endif %}</button>
         <p style="text-align: center; margin-top: 1rem; font-size: 0.9rem;">
           <a href="{% if obra %}{% url 'detalhe_obra' obra.pk %}{% else %}{% url 'lista_obras' %}{% endif %}"
@@ -30,4 +123,21 @@
       </form>
     </div>
   </div>
+  <script>
+    (function () {
+      const btnAdd = document.getElementById("adicionar-faixa");
+      const container = document.getElementById("faixas-container");
+      const template = document.getElementById("empty-faixa-template");
+      const totalForms = document.querySelector('input[name$="-TOTAL_FORMS"]');
+
+      if (!btnAdd || !container || !template || !totalForms) return;
+
+      btnAdd.addEventListener("click", function () {
+        const index = parseInt(totalForms.value, 10);
+        const html = template.innerHTML.replaceAll("__prefix__", index);
+        container.insertAdjacentHTML("beforeend", html);
+        totalForms.value = index + 1;
+      });
+    })();
+  </script>
 {% endblock %}

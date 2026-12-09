@@ -5,10 +5,11 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Avg, Count, ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
-from core.forms import CadastroForm, LancamentoForm, ObraForm
+from core.forms import CadastroForm, FaixaFormSet, LancamentoForm, ObraForm
 from core.models import (
     Artista,
     Avaliacao,
@@ -179,14 +180,23 @@ def painel_moderacao(request):
 def cadastro_obra(request):
     if request.method == "POST":
         form = ObraForm(request.POST, request.FILES)  # FILES: por causa da capa
-        if form.is_valid():
-            obra = form.save()
+        formset = FaixaFormSet(request.POST, request.FILES)
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                obra = form.save()
+                formset.instance = obra
+                formset.save()
             messages.success(request, "Obra cadastrada com sucesso.")
             return redirect("detalhe_obra", pk=obra.pk)
     else:
         form = ObraForm()
+        formset = FaixaFormSet()
 
-    return render(request, "core/cadastro_obra.html", {"form": form})
+    return render(
+        request,
+        "core/cadastro_obra.html",
+        {"form": form, "formset": formset},
+    )
 
 
 @login_required
@@ -290,14 +300,22 @@ def edicao_obra(request, pk):
 
     if request.method == "POST":
         form = ObraForm(request.POST, request.FILES, instance=obra)
-        if form.is_valid():
-            form.save()
+        formset = FaixaFormSet(request.POST, request.FILES, instance=obra)
+        if form.is_valid() and formset.is_valid():
+            with transaction.atomic():
+                form.save()
+                formset.save()
             messages.success(request, "Obra atualizada com sucesso.")
             return redirect("detalhe_obra", pk=obra.pk)
     else:
         form = ObraForm(instance=obra)
+        formset = FaixaFormSet(instance=obra)
 
-    return render(request, "core/cadastro_obra.html", {"form": form, "obra": obra})
+    return render(
+        request,
+        "core/cadastro_obra.html",
+        {"form": form, "formset": formset, "obra": obra},
+    )
 
 
 @login_required()

@@ -1,8 +1,10 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.forms import inlineformset_factory
 
-from core.models import Lancamento, Obra
+from core.models import Faixa, Lancamento, Obra
 
 
 class CadastroForm(UserCreationForm):
@@ -28,3 +30,32 @@ class ObraForm(forms.ModelForm):
     class Meta:
         model = Obra
         fields = ("titulo", "categoria", "ano_original", "capa", "artistas", "generos")
+
+
+class BaseFaixaFormSet(forms.BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+
+        numeros_vistos = set()
+        for form in self.cleaned_data:
+            if not form or form.get("DELETE"):
+                continue
+            numero = form.get("numero")
+            if numero is not None:
+                if numero in numeros_vistos:
+                    raise ValidationError(
+                        f"Já existe uma faixa com o número {numero} nesta obra."
+                    )
+                numeros_vistos.add(numero)
+
+
+FaixaFormSet = inlineformset_factory(
+    Obra,
+    Faixa,
+    formset=BaseFaixaFormSet,
+    fields=("numero", "titulo", "duracao"),
+    extra=1,
+    can_delete=True,
+)
