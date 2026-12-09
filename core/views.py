@@ -68,8 +68,12 @@ def detalhe_artista(request):
 
 @login_required()
 def perfil(request):
-    perfil = PerfilUsuario.objects.get(usuario=request.user)
-    return render(request, "core/perfil.html", {"perfil": perfil})
+    perfil_usuario, _ = PerfilUsuario.objects.get_or_create(usuario=request.user)
+    contexto = {
+        "usuario": request.user,
+        "perfil": perfil_usuario,
+    }
+    return render(request, "core/perfil.html", contexto)
 
 
 def cadastro_view(request):
