@@ -9,7 +9,7 @@ from django.contrib.auth.decorators import (
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 
-from core.forms import ArtistaForm, CadastroForm, GravadoraForm
+from core.forms import ArtistaForm, CadastroForm, GeneroForm, GravadoraForm
 from core.models import Artista, Avaliacao, Genero, Gravadora, Lancamento, PerfilUsuario
 from core.permissions import is_moderador_ou_403
 
@@ -248,6 +248,69 @@ def excluir_gravadora(request, pk):
         request,
         "core/excluir_gravadora.html",
         {"gravadora": gravadora, "total_lancamentos": gravadora.lancamentos.count()},
+    )
+
+
+@login_required()
+def lista_generos(request):
+    generos = Genero.objects.annotate(total_obras=Count("obras"))
+    return render(request, "core/lista_generos.html", {"generos": generos})
+
+
+@login_required()
+@permission_required("core.add_genero", raise_exception=True)
+def cadastro_genero(request):
+    form = GeneroForm(request.POST or None)
+    if request.method == "POST":
+        if form.is_valid():
+            genero = form.save()
+            messages.success(request, f"Gênero {genero.nome} cadastrado com sucesso!")
+            return redirect("lista_generos")
+        messages.error(
+            request, "Não foi possível salvar. Corrija os campos destacados."
+        )
+    return render(
+        request,
+        "core/form_genero.html",
+        {"form": form, "titulo": "Novo gênero"},
+    )
+
+
+@login_required()
+@permission_required("core.change_genero", raise_exception=True)
+def editar_genero(request, pk):
+    genero = get_object_or_404(Genero, pk=pk)
+    form = GeneroForm(request.POST or None, instance=genero)
+    if request.method == "POST":
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"Gênero {genero.nome} atualizado com sucesso!")
+            return redirect("lista_generos")
+        messages.error(
+            request, "Não foi possível salvar. Corrija os campos destacados."
+        )
+    return render(
+        request,
+        "core/form_genero.html",
+        {"form": form, "titulo": f"Editar gênero: {genero.nome}"},
+    )
+
+
+@login_required()
+@permission_required("core.delete_genero", raise_exception=True)
+def excluir_genero(request, pk):
+    genero = get_object_or_404(Genero, pk=pk)
+
+    if request.method == "POST":
+        nome = genero.nome
+        genero.delete()
+        messages.success(request, f"Gênero {nome} excluído com sucesso.")
+        return redirect("lista_generos")
+
+    return render(
+        request,
+        "core/excluir_genero.html",
+        {"genero": genero, "total_obras": genero.obras.count()},
     )
 
 

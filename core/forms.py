@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
-from core.models import Artista, Gravadora
+from core.models import Artista, Genero, Gravadora
 
 
 class CadastroForm(UserCreationForm):
@@ -26,3 +26,23 @@ class GravadoraForm(forms.ModelForm):
     class Meta:
         model = Gravadora
         fields = ["nome", "pais", "ano_formacao"]
+
+
+class GeneroForm(forms.ModelForm):
+    class Meta:
+        model = Genero
+        fields = ["nome"]
+        error_messages = {
+            "nome": {"unique": "Já existe um gênero com esse nome."},
+        }
+
+    def clean_nome(self):
+        nome = self.cleaned_data["nome"]
+        existe = (
+            Genero.objects.filter(nome__iexact=nome)
+            .exclude(pk=self.instance.pk)
+            .exists()
+        )
+        if existe:
+            raise forms.ValidationError("Já existe um gênero com esse nome.")
+        return nome

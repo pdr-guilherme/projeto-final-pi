@@ -27,6 +27,11 @@ urlpatterns = [
         views.excluir_gravadora,
         name="excluir_gravadora",
     ),  # noqa: E501
+    # Rotas de genero
+    path("generos/", views.lista_generos, name="lista_generos"),
+    path("generos/novo/", views.cadastro_genero, name="cadastro_genero"),
+    path("generos/<int:pk>/editar/", views.editar_genero, name="editar_genero"),
+    path("generos/<int:pk>/excluir/", views.excluir_genero, name="excluir_genero"),
     # Rotas de usuário
     path("contas/", include("django.contrib.auth.urls")),
     path("cadastro/", views.cadastro_view, name="cadastro"),
