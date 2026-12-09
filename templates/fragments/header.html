@@ -5,6 +5,9 @@
     <a href="{% url 'cadastro_lancamento' %}">+ Adicionar Disco</a>
     <a href="{% url 'cadastro_auxiliar' %}">Cadastros Básicos</a>
     {% if user.is_authenticated %}
+      <a href="{% url 'lista_artistas' %}">Artistas</a>
+      <a href="{% url 'lista_gravadoras' %}">Gravadoras</a>
+      <a href="{% url 'lista_generos' %}">Gêneros</a>
       {% if perms.core.moderar_avaliacao %}
         <a href="{% url 'moderacao' %}">Painel de moderadores</a>
       {% endif %}
@@ -13,7 +16,6 @@
         {% csrf_token %}
         <button type="submit"
                 style="width: auto;
-                       margin-left: 1.5rem;
                        padding: 0.5rem"
                 class="btn-primary">Sair</button>
       </form>
