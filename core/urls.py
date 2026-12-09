@@ -39,12 +39,10 @@ urlpatterns = [
     ),
     path("acervo/<int:pk>/editar/", views.edicao_acervo, name="edicao_acervo"),
     path("acervo/<int:pk>/remover/", views.exclusao_acervo, name="exclusao_acervo"),
-    path("cadastro/auxiliar/", views.cadastro_auxiliar, name="cadastro_auxiliar"),
     # Rotas de detalhes
     path("artista/detalhes/", views.detalhe_artista, name="detalhe_artista"),
     # Rotas de usuário
     path("contas/", include("django.contrib.auth.urls")),
     path("cadastro/", views.cadastro_view, name="cadastro"),
     path("perfil/", views.perfil, name="perfil"),
-    path("moderacao", views.painel_moderacao, name="moderacao"),
 ]
