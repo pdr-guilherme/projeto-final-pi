@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
-from core.models import Artista, Genero, Gravadora
+from core.models import Artista, Avaliacao, Genero, Gravadora
 
 
 class CadastroForm(UserCreationForm):
@@ -46,3 +46,15 @@ class GeneroForm(forms.ModelForm):
         if existe:
             raise forms.ValidationError("Já existe um gênero com esse nome.")
         return nome
+
+
+class AvaliacaoForm(forms.ModelForm):
+    class Meta:
+        model = Avaliacao
+        fields = ["nota", "texto"]
+        labels = {"nota": "Nota (1 a 10)", "texto": "Comentário"}
+        help_texts = {"nota": "Equivale a 0,5 até 5 estrelas."}
+        widgets = {
+            "nota": forms.NumberInput(attrs={"min": 1, "max": 10}),
+            "texto": forms.Textarea(attrs={"rows": 5}),
+        }

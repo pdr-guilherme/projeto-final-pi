@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Avaliar {{ obra.titulo }} | Wax&Tracks{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">
+        {% if avaliacao %}Editar avaliação{% else %}Avaliar{% endif %}: {{ obra.titulo }}
+    </h1>
+
+    <div class="form-container">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <div class="form-group">
+                <label for="{{ form.nota.id_for_label }}">{{ form.nota.label }}</label>
+                {{ form.nota }}
+                <small style="color: #777; margin-top: 0.4rem;">{{ form.nota.help_text }}</small>
+                {{ form.nota.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.texto.id_for_label }}">{{ form.texto.label }}</label>
+                {{ form.texto }}
+                {{ form.texto.errors }}
+            </div>
+
+            <button type="submit" class="btn-primary">Salvar avaliação</button>
+        </form>
+        <p style="margin-top: 1.5rem;">
+            <a href="{% url 'detalhe_lancamento' lancamento.pk %}">Cancelar</a>
+        </p>
+    </div>
+{% endblock %}

@@ -6,10 +6,16 @@ from django.contrib.auth.decorators import (
     permission_required,
     user_passes_test,
 )
-from django.db.models import Count
+from django.db.models import Count, ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 
-from core.forms import ArtistaForm, CadastroForm, GeneroForm, GravadoraForm
+from core.forms import (
+    ArtistaForm,
+    AvaliacaoForm,
+    CadastroForm,
+    GeneroForm,
+    GravadoraForm,
+)
 from core.models import Artista, Avaliacao, Genero, Gravadora, Lancamento, PerfilUsuario
 from core.permissions import is_moderador_ou_403
 
@@ -54,17 +60,73 @@ def detalhe_lancamento(request, pk):
     )
     obra = lancamento.obra
 
+    avaliacoes = obra.avaliacoes.filter(
+        status=Avaliacao.Status.PUBLICADA
+    ).select_related("usuario")
+
+    minha_avaliacao = None
+    if request.user.is_authenticated:
+        minha_avaliacao = obra.avaliacoes.filter(usuario=request.user).first()
+        avaliacoes = avaliacoes.exclude(usuario=request.user)
+
     contexto = {
         "lancamento": lancamento,
         "obra": obra,
         "artistas": obra.artistas.all(),
         "generos": obra.generos.all(),
         "faixas": obra.faixas.all(),
-        "avaliacoes": obra.avaliacoes.filter(
-            status=Avaliacao.Status.PUBLICADA
-        ).select_related("usuario"),
+        "avaliacoes": avaliacoes,
+        "minha_avaliacao": minha_avaliacao,
     }
     return render(request, "core/detalhe_lancamento.html", contexto)
+
+
+@login_required()
+def avaliar_obra(request, pk):
+    lancamento = get_object_or_404(Lancamento.objects.select_related("obra"), pk=pk)
+    obra = lancamento.obra
+    avaliacao = Avaliacao.objects.filter(usuario=request.user, obra=obra).first()
+
+    form = AvaliacaoForm(request.POST or None, instance=avaliacao)
+    if request.method == "POST":
+        if form.is_valid():
+            nova = form.save(commit=False)
+            nova.usuario = request.user
+            nova.obra = obra
+            nova.save()
+            messages.success(
+                request,
+                "Avaliação atualizada!" if avaliacao else "Avaliação publicada!",
+            )
+            return redirect("detalhe_lancamento", pk=lancamento.pk)
+        messages.error(
+            request, "Não foi possível salvar. Corrija os campos destacados."
+        )
+
+    contexto = {
+        "form": form,
+        "lancamento": lancamento,
+        "obra": obra,
+        "avaliacao": avaliacao,
+    }
+    return render(request, "core/avaliar_obra.html", contexto)
+
+
+@login_required()
+def excluir_avaliacao(request, pk):
+    lancamento = get_object_or_404(Lancamento.objects.select_related("obra"), pk=pk)
+    avaliacao = get_object_or_404(Avaliacao, usuario=request.user, obra=lancamento.obra)
+
+    if request.method == "POST":
+        avaliacao.delete()
+        messages.success(request, "Avaliação excluída com sucesso.")
+        return redirect("detalhe_lancamento", pk=lancamento.pk)
+
+    return render(
+        request,
+        "core/excluir_avaliacao.html",
+        {"lancamento": lancamento, "avaliacao": avaliacao},
+    )
 
 
 @login_required()
@@ -235,10 +297,10 @@ def excluir_gravadora(request, pk):
         nome = gravadora.nome
         try:
             gravadora.delete()
-        except ProtectedError:
+        except ProtectedError:  # noqa: F821
             messages.error(
                 request,
-                f"Não é possível excluir {nome}: existem lançamentos cadastrados com essa gravadora.",
+                f"Não é possível excluir {nome}: existem lançamentos cadastrados com essa gravadora.",  # noqa: E501
             )
             return redirect("lista_gravadoras")
         messages.success(request, f"Gravadora {nome} excluída com sucesso.")

@@ -10,6 +10,13 @@ urlpatterns = [
     path("cadastro/auxiliar/", views.cadastro_auxiliar, name="cadastro_auxiliar"),
     # Rotas de detalhes
     path("disco/<int:pk>/", views.detalhe_lancamento, name="detalhe_lancamento"),
+    # rotas de avaliacao
+    path("disco/<int:pk>/avaliar/", views.avaliar_obra, name="avaliar_obra"),
+    path(
+        "disco/<int:pk>/avaliacao/excluir/",
+        views.excluir_avaliacao,
+        name="excluir_avaliacao",
+    ),
     # Rotas de artista
     path("artistas/", views.lista_artistas, name="lista_artistas"),
     path("artistas/novo/", views.cadastro_artista, name="cadastro_artista"),
