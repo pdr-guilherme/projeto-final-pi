@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Meu Acervo | Wax&Tracks{% endblock %}
+{% block content %}
+  <h1 class="page-title" style="margin-bottom: 1.5rem;">Meu Acervo</h1>
+  <form method="get"
+        style="display: flex;
+               flex-wrap: wrap;
+               gap: 0.75rem;
+               margin-bottom: 1.5rem">
+    <select name="formato">
+      <option value="">Todos os formatos</option>
+      {% for valor, rotulo in formatos %}
+        <option value="{{ valor }}" {% if formato_sel == valor %}selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+    <select name="condicao">
+      <option value="">Todas as condições</option>
+      {% for valor, rotulo in condicoes %}
+        <option value="{{ valor }}" {% if condicao_sel == valor %}selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-primary" style="width: auto;">Filtrar</button>
+    {% if filtrando %}
+      <a href="{% url 'meu_acervo' %}" style="align-self: center;">Limpar filtros</a>
+    {% endif %}
+  </form>
+  <table class="table-list">
+    <tr>
+      <th>Obra</th>
+      <th>Artistas</th>
+      <th>Formato</th>
+      <th>Condição</th>
+      <th>Adquirido em</th>
+      <th style="text-align: right;">Ações</th>
+    </tr>
+    {% for item in itens %}
+      <tr>
+        <td>
+          <a href="{% url 'detalhe_obra' item.lancamento.obra_id %}">{{ item.lancamento.obra.titulo }}</a>
+        </td>
+        <td>
+          {% for artista in item.lancamento.obra.artistas.all %}
+            {{ artista.nome }}{% if not forloop.last %}, {% endif %}
+          {% endfor %}
+        </td>
+        <td>{{ item.lancamento.get_formato_display }}</td>
+        <td>{{ item.get_condicao_display|default:"-" }}</td>
+        <td>{{ item.adquirido_em|date:"d/m/Y"|default:"-" }}</td>
+        <td style="text-align: right;">
+          <a href="{% url 'edicao_acervo' item.pk %}" class="btn-primary">Editar</a>
+          <a href="{% url 'exclusao_acervo' item.pk %}"
+             class="btn-primary btn-danger">Remover</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="6">Nenhum item encontrado no seu acervo.</td>
+      </tr>
+    {% endfor %}
+  </table>
+{% endblock %}

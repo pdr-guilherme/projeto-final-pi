@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.forms import inlineformset_factory
 
-from core.models import Faixa, Lancamento, Obra
+from core.models import Faixa, ItemAcervo, Lancamento, Obra
 
 
 class CadastroForm(UserCreationForm):
@@ -59,3 +59,32 @@ FaixaFormSet = inlineformset_factory(
     extra=1,
     can_delete=True,
 )
+
+
+class ItemAcervoForm(forms.ModelForm):
+    class Meta:
+        model = ItemAcervo
+        fields = ("lancamento", "condicao", "adquirido_em", "observacoes")
+        widgets = {
+            "adquirido_em": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        }
+
+    def __init__(self, *args, usuario=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.usuario = usuario
+
+    def clean(self):
+        cleaned_data = super().clean()
+        lancamento = cleaned_data.get("lancamento")
+        if self.usuario and lancamento:
+            qs = ItemAcervo.objects.filter(
+                usuario=self.usuario,
+                lancamento=lancamento,
+            )
+            if self.instance.pk:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise ValidationError(
+                    "Este lançamento já está cadastrado no seu acervo."
+                )
+        return cleaned_data

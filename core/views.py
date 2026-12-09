@@ -9,7 +9,13 @@ from django.db import transaction
 from django.db.models import Avg, Count, ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
-from core.forms import CadastroForm, FaixaFormSet, LancamentoForm, ObraForm
+from core.forms import (
+    CadastroForm,
+    FaixaFormSet,
+    ItemAcervoForm,
+    LancamentoForm,
+    ObraForm,
+)
 from core.models import (
     Artista,
     Avaliacao,
@@ -339,3 +345,104 @@ def exclusao_obra(request, pk):
         return redirect("lista_obras")
 
     return render(request, "core/exclusao_obra.html", {"obra": obra})
+
+
+@login_required
+def meu_acervo(request):
+    formato_sel = request.GET.get("formato", "")
+    condicao_sel = request.GET.get("condicao", "")
+
+    itens = (
+        ItemAcervo.objects.filter(usuario=request.user)
+        .select_related("lancamento__obra", "lancamento__gravadora")
+        .prefetch_related("lancamento__obra__artistas")
+    )
+
+    if formato_sel in Lancamento.Formato.values:
+        itens = itens.filter(lancamento__formato=formato_sel)
+    if condicao_sel in ItemAcervo.Condicao.values:
+        itens = itens.filter(condicao=condicao_sel)
+
+    contexto = {
+        "itens": itens,
+        "formatos": Lancamento.Formato.choices,
+        "condicoes": ItemAcervo.Condicao.choices,
+        "formato_sel": formato_sel,
+        "condicao_sel": condicao_sel,
+        "filtrando": bool(formato_sel or condicao_sel),
+    }
+    return render(request, "core/meu_acervo.html", contexto)
+
+
+@login_required
+def adicionar_acervo(request, lancamento_pk):
+    lancamento = get_object_or_404(
+        Lancamento.objects.select_related("obra", "gravadora"),
+        pk=lancamento_pk,
+    )
+
+    if request.method == "POST":
+        form = ItemAcervoForm(request.POST, usuario=request.user)
+        if form.is_valid():
+            item = form.save(commit=False)
+            item.usuario = request.user
+            item.save()
+            messages.success(request, "Item adicionado ao seu acervo.")
+            return redirect("detalhe_obra", pk=lancamento.obra_id)
+        else:
+            for erro in form.non_field_errors():
+                messages.error(request, erro)
+    else:
+        form = ItemAcervoForm(
+            usuario=request.user,
+            initial={"lancamento": lancamento},
+        )
+
+    return render(
+        request,
+        "core/form_acervo.html",
+        {"form": form, "lancamento": lancamento},
+    )
+
+
+@login_required
+def edicao_acervo(request, pk):
+    item = get_object_or_404(
+        ItemAcervo.objects.select_related("lancamento__obra"),
+        pk=pk,
+        usuario=request.user,
+    )
+
+    if request.method == "POST":
+        form = ItemAcervoForm(request.POST, instance=item, usuario=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Item do acervo atualizado com sucesso.")
+            return redirect("meu_acervo")
+        else:
+            for erro in form.non_field_errors():
+                messages.error(request, erro)
+    else:
+        form = ItemAcervoForm(instance=item, usuario=request.user)
+
+    return render(
+        request,
+        "core/form_acervo.html",
+        {"form": form, "item": item},
+    )
+
+
+@login_required
+def exclusao_acervo(request, pk):
+    item = get_object_or_404(
+        ItemAcervo.objects.select_related("lancamento__obra"),
+        pk=pk,
+        usuario=request.user,
+    )
+
+    if request.method == "POST":
+        item.delete()
+        messages.success(request, "Item removido do seu acervo.")
+        return redirect("meu_acervo")
+
+    return render(request, "core/exclusao_acervo.html", {"item": item})

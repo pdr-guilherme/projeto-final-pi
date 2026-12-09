@@ -24,6 +24,15 @@ urlpatterns = [
     path("obras/nova/", views.cadastro_obra, name="cadastro_obra"),
     path("obras/<int:pk>/editar/", views.edicao_obra, name="edicao_obra"),
     path("obras/<int:pk>/apagar/", views.exclusao_obra, name="exclusao_obra"),
+    # Acervo
+    path("acervo/", views.meu_acervo, name="meu_acervo"),
+    path(
+        "acervo/adicionar/<int:lancamento_pk>/",
+        views.adicionar_acervo,
+        name="adicionar_acervo",
+    ),
+    path("acervo/<int:pk>/editar/", views.edicao_acervo, name="edicao_acervo"),
+    path("acervo/<int:pk>/remover/", views.exclusao_acervo, name="exclusao_acervo"),
     path("cadastro/auxiliar/", views.cadastro_auxiliar, name="cadastro_auxiliar"),
     # Rotas de detalhes
     path("artista/detalhes/", views.detalhe_artista, name="detalhe_artista"),
